@@ -183,9 +183,12 @@ function ghGrammes(o) {
 }
 
 // Lecture des 10 derniers jours -> onglet « Google Health »
-function ghSync() {
+// rapide = true : seulement hier et aujourd'hui, et seulement ce qui bouge dans la journée
+// (pas, calories, zone active, fréquence cardiaque). Utilisé quand tu ouvres Forme.
+function ghSync(rapide) {
+  rapide = (rapide === true);
   var p = ghProps(), tz = (typeof TZ !== 'undefined') ? TZ : 'Europe/Paris';
-  var depuis = Utilities.formatDate(new Date(Date.now() - GH_JOURS * 864e5), tz, 'yyyy-MM-dd');
+  var depuis = Utilities.formatDate(new Date(Date.now() - (rapide ? 1 : GH_JOURS) * 864e5), tz, 'yyyy-MM-dd');
   var J = {}, erreurs = [];
   function jour(k) { return J[k] || (J[k] = {}); }
   function lire(type, champ, f) {
@@ -200,6 +203,7 @@ function ghSync() {
       erreurs.push(String(x.message).slice(0, 160));
     }
   }
+  if (!rapide) {
   lire('daily-heart-rate-variability', 'dailyHeartRateVariability', function (r, o) { if (o.averageHeartRateVariabilityMilliseconds) { r.vfc = o.averageHeartRateVariabilityMilliseconds; } });
   lire('daily-oxygen-saturation', 'dailyOxygenSaturation', function (r, o) { if (o.averagePercentage) { r.spo2 = o.averagePercentage; } });
   lire('daily-respiratory-rate', 'dailyRespiratoryRate', function (r, o) { if (o.breathsPerMinute) { r.resp = o.breathsPerMinute; } });
@@ -228,6 +232,8 @@ function ghSync() {
     erreurs.push(String(x.message).slice(0, 160));
   }
 
+  } // fin de la partie « nuit » (sautée en mode rapide)
+
   // Totaux par jour (pas, calories, zone active, FC, ce que tu as mangé)
   var demain = Utilities.formatDate(new Date(Date.now() + 864e5), tz, 'yyyy-MM-dd');
   function cumul(type, champ, f) {
@@ -255,6 +261,7 @@ function ghSync() {
     if (n(o.beatsPerMinuteAvg)) { r.hravg = Math.round(n(o.beatsPerMinuteAvg)); }
     if (n(o.beatsPerMinuteMax)) { r.hrmax = Math.round(n(o.beatsPerMinuteMax)); }
   });
+  if (!rapide) {
   cumul('nutrition-log', 'nutritionLog', function (r, o) {
     var e = o.energy && n(o.energy.kcalSum); if (e) { r.kin = Math.round(e); }
     var cb = o.totalCarbohydrate && n(o.totalCarbohydrate.gramsSum); if (cb !== null && cb !== undefined) { r.gluc = Math.round(cb); }
@@ -267,6 +274,7 @@ function ghSync() {
     var t = n(o.nightlyTemperatureCelsius), b = n(o.baselineTemperatureCelsius);
     if (t !== null && b !== null) { r.tdev = Math.round((t - b) * 100) / 100; }
   });
+  }
 
   // Écriture dans l'onglet « Google Health » (une ligne par jour, mise à jour si elle existe)
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -284,7 +292,7 @@ function ghSync() {
     });
   }
   function c(x) { return (x === undefined || x === null) ? '' : x; }
-  var cles = Object.keys(J).sort();
+  var cles = Object.keys(J).sort(), modifs = 0;
   cles.forEach(function (k) {
     var r = J[k], row = [k, c(r.vfc), c(r.spo2), c(r.resp), c(r.fcr), c(r.som), c(r.deep), c(r.rem), c(r.light), c(r.awake),
       c(r.pas), c(r.kout), c(r.kact), c(r.azm), c(r.azfb), c(r.azc), c(r.azp), c(r.hrmin), c(r.hravg), c(r.hrmax), c(r.vo2), c(r.kin), c(r.prot), c(r.gluc), c(r.lip), c(r.tdev)];
@@ -292,17 +300,27 @@ function ghSync() {
     if (at) {
       var old = sh.getRange(at, 1, 1, NC).getValues()[0];
       for (var q = 1; q < NC; q++) { if (row[q] === '') { row[q] = old[q]; } } // on ne vide jamais une valeur déjà connue
-      sh.getRange(at, 1, 1, NC).setValues([row]);
+      var diff = false; for (var q2 = 1; q2 < NC; q2++) { if (String(row[q2]) !== String(old[q2])) { diff = true; break; } }
+      if (diff) { sh.getRange(at, 1, 1, NC).setValues([row]); modifs++; }
     } else {
       var at2 = sh.getLastRow() + 1;
       sh.getRange(at2, 1).setNumberFormat('@');
-      sh.getRange(at2, 1, 1, NC).setValues([row]); lignes[k] = at2;
+      sh.getRange(at2, 1, 1, NC).setValues([row]); lignes[k] = at2; modifs++;
     }
   });
   p.setProperty('GH_DERNIERE', String(Date.now()));
   p.setProperty('GH_ERREURS', JSON.stringify(erreurs));
   p.deleteProperty('GH_ERREUR');
-  return { ok: true, jours: cles.length, erreurs: erreurs };
+  return { ok: true, jours: cles.length, modifs: modifs, erreurs: erreurs };
+}
+
+// Lecture rapide quand tu ouvres Forme (au plus une fois toutes les 3 minutes)
+function ghDirect() {
+  var cache = CacheService.getScriptCache();
+  if (cache.get('gh_direct')) { return { ok: true, modifs: 0, attente: true }; }
+  cache.put('gh_direct', '1', 180);
+  try { var r = ghSync(true); return { ok: true, modifs: r.modifs }; }
+  catch (x) { return { ok: false, message: String(x.message || x) }; }
 }
 
 // Lecture automatique chaque heure, suivie de la synchronisation vers Récupération

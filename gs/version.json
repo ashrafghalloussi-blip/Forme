@@ -1,11 +1,11 @@
 {
- "version": "2026-11-28b",
- "note": "Petite correction : plus de fausse alerte « GmailApp » dans le journal",
+ "version": "2026-11-28c",
+ "note": "Pas, calories et cœur à jour dès que tu ouvres Forme",
  "fichiers": [
   {
    "nom": "Code",
    "chemin": "gs/Code.gs",
-   "sha256": "9155dd21253352418d1bfadecf36e8cd8bde98970d73519f47d2a4e7bf70f0a9",
+   "sha256": "852a5b721638910d842ba7a1c8feb39689c7f3ccae57e2530c431ecb18815dcf",
    "contient": "getDashboardData",
    "autresNoms": [
     "Code-complet"
@@ -14,7 +14,7 @@
   {
    "nom": "GoogleHealth",
    "chemin": "gs/GoogleHealth.gs",
-   "sha256": "632adb15ba0dfd4df76847f63a3c6d3917a0175e8a1c2694ac7d2b4e58e5b14c",
+   "sha256": "0554f977169ba68c41e4bf5674dc4992538581d5305829b290db6fa7c87e35a8",
    "contient": "ghSync",
    "autresNoms": [
     "Google Health"

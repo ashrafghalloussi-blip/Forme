@@ -29,7 +29,12 @@ function demoBanner(){
   if($('#dmb')){return}$('#v-week').insertAdjacentHTML('afterbegin','<div id="dmb" class="g tap" onclick="openSet()" style="margin:6px 0 12px;display:flex;align-items:center;gap:14px"><div class="ic" style="background:rgba(var(--fgr),.1)"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></div><div><b>Mode démo</b><div class="note">Touche ici pour relier ta feuille Google</div></div></div>');
 }
 function obCheck(){if(!(PROF&&PROF.done)&&!document.body.classList.contains('obo')){setTimeout(function(){openOB(0)},500)}}
+/* Lecture en direct du bracelet à l'ouverture (pas, calories, cœur), au plus toutes les 3 min */
+var LIVE_T=0;
+function liveKick(){if(!CFG||!CFG.url||Date.now()-LIVE_T<180000){return}LIVE_T=Date.now();
+  call('live').then(function(r){if(r&&r.ok&&r.modifs>0){load(false)}}).catch(function(){})}
 function load(manual){
+  if(manual){LIVE_T=0}
   SD={};SDraw={};CUR=null;
   if(!live()){init(demo());mergeWeights();renderWeek();demoBanner();loadSheets();loadInsights();if(TAB==='moi'){renderMoi()}obCheck();return}
   if(!D){var c=cache();if(c){demoMode=false;init(c.d)}else{$('#v-week').innerHTML='<div class="skl" aria-label="Chargement de tes données"><i></i><i></i><i></i><i></i></div>'}}
@@ -37,7 +42,7 @@ function load(manual){
   call('dashboard').then(function(d){
     demoMode=false;LAST=Date.now();
     try{localStorage.setItem('forme_cache',JSON.stringify({t:LAST,d:d}))}catch(e){}
-    init(d);loadInsights();flushPending();ghCheck();majCheck();loadMesSheet().then(function(){mergeWeights();renderWeek();if(TAB==='moi'){renderMoi()}});
+    init(d);loadInsights();flushPending();ghCheck();majCheck();liveKick();loadMesSheet().then(function(){mergeWeights();renderWeek();if(TAB==='moi'){renderMoi()}});
     loadProfileSheet().then(function(){applyProfile();renderWeek();renderForce();setHead();paintAvatar();obCheck()});if(manual){toast('Données à jour')}
   }).catch(function(e){
     var c=cache();
@@ -82,7 +87,7 @@ function resetSet(){CFG=null;D=null;try{localStorage.removeItem('forme_cfg');loc
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&TAB==='moi'){start3d();tmTick();tmSched()}if(!document.hidden&&live()&&!gs()&&Date.now()-LAST>5*60e3){load()}});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!gs()){navigator.serviceWorker.register('sw.js').catch(function(){})}
 calm();setTimeout(lqBuild,300);lqSensor();
-var FORME_V='28 nov. 2026 · feuille à jour en un bouton';
+var FORME_V='28 nov. 2026 · bracelet en direct';
 /* ---------- Google Health (bracelet Fitbit lu directement) ---------- */
 var GHS=null;
 function ghUrl(){return CFG&&CFG.url?CFG.url+'?page=google&key='+encodeURIComponent(CFG.key):''}

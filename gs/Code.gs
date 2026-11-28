@@ -27,6 +27,7 @@ function doGet(e) {
       else if (param.api === 'save') { out = saveSaisie(param); }
       else if (param.api === 'profil') { out = saveProfil(param); }
       else if (param.api === 'gh') { out = (typeof ghStatut === 'function') ? ghStatut() : { configure: false }; }
+      else if (param.api === 'live') { out = (typeof ghDirect === 'function') ? ghDirect() : { ok: false }; }
       else if (param.api === 'majetat') { out = (typeof majEtat === 'function') ? majEtat() : { installe: false }; }
       else if (param.api === 'maj') { out = (typeof majFeuille === 'function') ? majFeuille() : { ok: false, message: 'Mise à jour pas installée.' }; }
       else { out = { error: 'Demande inconnue' }; }
