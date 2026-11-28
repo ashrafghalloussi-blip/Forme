@@ -10,6 +10,8 @@ var QTI={
  food:'<circle class="f" cx="17" cy="16" r="7.5"/><circle cx="17" cy="16" r="7.5"/><circle cx="17" cy="16" r="10.5"/><path class="a" d="M4 7v6a1.5 1.5 0 0 0 3 0V7M5.5 13v12M28.5 7c-1.8 1-2.5 3-2.5 6h2.5v12"/>',
  steps:'<path class="f" d="M10 6c2.5 0 3.5 3 3.5 6s-1 5-3.5 5-3.5-2-3.5-5 1-6 3.5-6z"/><path d="M10 6c2.5 0 3.5 3 3.5 6s-1 5-3.5 5-3.5-2-3.5-5 1-6 3.5-6z"/><path d="M7.3 19.5h5.4l-.6 3a2.1 2.1 0 0 1-4.2 0z"/><path class="a" d="M22 11c2.5 0 3.5 3 3.5 6s-1 5-3.5 5-3.5-2-3.5-5 1-6 3.5-6zM19.3 24.5h5.4l-.4 2a2.2 2.2 0 0 1-4.4 0z"/>',
  prog:'<path d="M6 25h21"/><rect class="f" x="8" y="17" width="4" height="8" rx="1"/><rect class="f" x="14.5" y="13" width="4" height="12" rx="1"/><rect class="f" x="21" y="8" width="4" height="17" rx="1"/><path class="a" d="M7 13l6-4 5 2 7-6M21 5h4v4"/>',
+ zone:'<path class="f" d="M16 27c-5 0-8-3.4-8-7.8 0-4.6 3.6-7.2 4.8-11.2 2.6 1.8 3.6 4.4 3.4 6.6 1.4-.8 2.4-2.4 2.6-4 2.8 2.4 5.2 5.4 5.2 8.8 0 4.4-3 7.6-8 7.6z"/><path d="M16 27c-5 0-8-3.4-8-7.8 0-4.6 3.6-7.2 4.8-11.2 2.6 1.8 3.6 4.4 3.4 6.6 1.4-.8 2.4-2.4 2.6-4 2.8 2.4 5.2 5.4 5.2 8.8 0 4.4-3 7.6-8 7.6z"/><path class="a" d="M16 27c-2.2 0-3.6-1.6-3.6-3.6 0-2.2 1.8-3.4 2.6-5.4 1.8 1.4 4.6 3 4.6 5.4 0 2-1.4 3.6-3.6 3.6z"/>',
+ bal:'<path d="M16 6v19M11 26h10"/><path class="a" d="M6 10.5l10-1.5 10 1.5"/><path class="f" d="M3.5 19l3.5-8 3.5 8a3.5 3.5 0 0 1-7 0zM21.5 17l3.5-7 3.5 7a3.5 3.5 0 0 1-7 0z"/><path d="M3.5 19l3.5-8 3.5 8a3.5 3.5 0 0 1-7 0zM21.5 17l3.5-7 3.5 7a3.5 3.5 0 0 1-7 0z"/>',
  cycle:'<circle class="f" cx="16" cy="16" r="3.5"/><path d="M16 12.5c-2-4-1-7 0-8 1 1 2 4 0 8zM19.5 16c4-2 7-1 8 0-1 1-4 2-8 0zM16 19.5c2 4 1 7 0 8-1-1-2-4 0-8zM12.5 16c-4 2-7 1-8 0 1-1 4-2 8 0z"/><path class="a" d="M18.5 13.5c3-3 6-3 7.4-2.9-.1 1.4-1 4.4-4.9 4.4M13.5 18.5c-3 3-6 3-7.4 2.9.1-1.4 1-4.4 4.9-4.4"/>'
 };
 function qtSvg(k){return '<svg viewBox="0 0 32 32" aria-hidden="true">'+QTI[k]+'</svg>'}
@@ -28,6 +30,10 @@ function qtTiles(){
    ['weight','Poids',lw==null?'—':f(lw,1)+'<small>kg</small>',lw==null?'':(lw-t.weight>0?'encore '+f(lw-t.weight,1)+' kg':'objectif atteint 🎉'),'','c5'],
    ['prog','Progrès','Bilans','tes tendances','','c4']
   ];
+  try{if(typeof ghOn==='function'&&ghOn()){
+    if(ghHas('azm')){var A=ghAzm(),ia=T.findIndex(function(x){return x[0]==='steps'});T.splice(ia+1,0,['zone','Zone active',f(A.sum)+'<small>min</small>',A.pct+' % de '+GH_AZM,A.sum>=GH_AZM?'ok':'','c2'])}
+    var B=ghBal();if(B){var ib=T.findIndex(function(x){return x[0]==='food'});T.splice(ib+1,0,['bal','Bilan calories',ghSigned(B.avg)+'<small>kcal</small>',B.avg<0?'déficit par jour':'surplus par jour',B.avg<-1000?'ko':'','c3'])}
+  }}catch(e){}
   if(typeof cyOn==='function'&&cyOn()){var o=cyStats(),P=cyPhase(o);T.splice(1,0,['cycle','Cycle',o.day?'Jour '+o.day:'—',P?P.n:'','','cyslot'])}
   return '<div class="qtw" id="qtw">'+T.map(function(x){return '<button class="g qt tap" onclick="qtGo(\''+x[5]+'\')" aria-label="'+x[1]+'"><div class="qi">'+qtSvg(x[0])+'</div><span>'+x[1]+'</span><b>'+x[2]+'</b><em class="'+x[4]+'">'+x[3]+'</em></button>'}).join('')+'</div>';
 }
@@ -150,3 +156,21 @@ var _eauWeek=renderWeek;renderWeek=function(){
     if(nut){nut.insertAdjacentHTML('afterend',h)}else{q.insertAdjacentHTML('beforeend',h)}}
 };
 setTimeout(eauFlush,4000);
+
+/* ---------- Chrono et repos dans l'onglet Entraînement et pendant la saisie d'une séance ---------- */
+function tmOpenGet(k){try{var v=localStorage.getItem('forme_tmopen_'+k);return v==null?true:v==='1'}catch(e){return true}}
+function tmOpenSet(k,on){try{localStorage.setItem('forme_tmopen_'+k,on?'1':'0')}catch(e){}}
+function tmBox(k){return '<details class="g tmd"'+(tmOpenGet(k)?' open':'')+' ontoggle="tmOpenSet(\''+k+'\',this.open);renderTimer()"><summary><span>⏱️ Chrono et repos</span><span class="tmsum"></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div data-tm class="tmsm"></div></details>'}
+var _tmForce=renderForce;renderForce=function(){
+  _tmForce.apply(this,arguments);
+  var v=$('#v-force');if(!v||v.querySelector('.tmd')){return}
+  var nb=v.querySelector('.newses');if(nb){nb.insertAdjacentHTML('afterend',tmBox('force'))}else{v.insertAdjacentHTML('afterbegin',tmBox('force'))}
+  renderTimer();
+};
+var _tmSe=seRender;seRender=function(){
+  _tmSe.apply(this,arguments);
+  var el=$('#se');if(!el||el.querySelector('.tmd')||SEV==='pick'){renderTimer();return}
+  var nt=el.querySelector('.sh-h+.note');if(nt){nt.insertAdjacentHTML('afterend',tmBox('seance'))}
+  renderTimer();
+};
+setTimeout(function(){if(TM.run){tmSched();tmTick()}},1200);

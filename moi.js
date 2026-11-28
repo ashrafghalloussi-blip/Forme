@@ -145,7 +145,10 @@ function draw3d(){
   var cv=$('#b3c');if(!cv){B3.raf=0;return}
   var dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,Hc=cv.clientHeight;
   if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hc*dpr)}
-  var ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hc);
+  var ctx=cv.getContext('2d');
+  /* la toile est déjà prise par la 3D WebGL (perdue en route) : on repart sur une toile neuve au lieu de planter */
+  if(!ctx){var nc=document.createElement('canvas');nc.id='b3c';nc.className=cv.className;cv.replaceWith(nc);B3.raf=0;start3d();return}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hc);
   if(!B3.drag){B3.ang+=B3.vel;B3.vel*=.94;if(Math.abs(B3.vel)<.004){B3.ang+=.004}}
   if(Math.abs(B3.goal-B3.goalT)>.001){B3.goal+=(B3.goalT-B3.goal)*.08;B3.key=''}
   var M0=defaultsMes(),M=lerpMes(M0,goalMes(M0),B3.goal),key=JSON.stringify(M).slice(0,200);
@@ -200,26 +203,39 @@ function tmReset(){TM.run=false;TM.acc=0;TM.laps=[];TM.end=0;tmSave();wake(false
 function tmLap(){if(TM.mode==='chrono'&&TM.run){TM.laps.unshift(tmElapsed());TM.laps=TM.laps.slice(0,8);tmSave();renderTimer()}}
 function tmRest(s){TM.rest=Math.max(15,Math.min(600,s));if(!TM.run){TM.acc=0}tmSave();renderTimer()}
 function tmSched(){clearTimeout(TM.to);if(TM.mode==='rest'&&TM.run){TM.to=setTimeout(function(){if(TM.run&&TM.mode==='rest'&&Date.now()>=TM.end-50){TM.run=false;TM.acc=0;tmSave();wake(false);beep();toast('⏱️ Repos terminé, c’est reparti !');renderTimer()}},Math.max(0,TM.end-Date.now()))}}
+/* le chrono s'affiche partout où il y a une boîte [data-tm] : Moi, Entraînement, saisie de séance */
 function renderTimer(){
-  var el=$('#tmc');if(!el){return}var rest=TM.mode==='rest';
+  var els=[].slice.call(document.querySelectorAll('[data-tm]'));if(!els.length){tmTick();return}var rest=TM.mode==='rest';
   var h='<div class="g seg'+(rest?' y':'')+'" style="padding:3px;margin:10px 0 6px"><u></u><button class="'+(rest?'':'on')+'" onclick="tmMode(\'chrono\')">Chrono</button><button class="'+(rest?'on':'')+'" onclick="tmMode(\'rest\')">Repos</button></div>';
   if(!rest){
-    h+='<div class="tmb" id="tmv">'+fmtT(tmElapsed(),1)+'</div><div class="tmr"><button class="g pill" onclick="'+(TM.run?'tmLap()':'tmReset()')+'">'+(TM.run?'Tour':'Remettre à zéro')+'</button><button class="g pill on tmgo'+(TM.run?' ko':'')+'" onclick="tmToggle()">'+(TM.run?'Pause':'Démarrer')+'</button></div>'+
+    h+='<div class="tmb tmv">'+fmtT(tmElapsed(),1)+'</div><div class="tmr"><button class="g pill" onclick="'+(TM.run?'tmLap()':'tmReset()')+'">'+(TM.run?'Tour':'Remettre à zéro')+'</button><button class="g pill on tmgo'+(TM.run?' ko':'')+'" onclick="tmToggle()">'+(TM.run?'Pause':'Démarrer')+'</button></div>'+
       (TM.laps.length?'<div style="margin-top:8px">'+TM.laps.map(function(l,i){return '<div class="row"><span>Tour '+(TM.laps.length-i)+'</span><span>'+fmtT(l,1)+'</span></div>'}).join('')+'</div>':'');
   }else{
     var left=TM.run?TM.end-Date.now():(TM.acc>0?TM.acc:TM.rest*1000),tot=TM.rest*1000,R=58,C=2*Math.PI*R,p=Math.max(0,Math.min(1,left/tot));
-    h+='<div class="tmring"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="58" fill="none" class="rt" stroke-width="7"/><circle id="tmrg" cx="70" cy="70" r="58" fill="none" stroke="'+(left<10000&&TM.run?KO:OK)+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+C*(1-p)+'" transform="rotate(-90 70 70)"/></svg><b id="tmv">'+fmtT(left)+'</b></div>'+
+    h+='<div class="tmring"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="58" fill="none" class="rt" stroke-width="7"/><circle class="tmrg" cx="70" cy="70" r="58" fill="none" stroke="'+(left<10000&&TM.run?KO:OK)+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+C*(1-p)+'" transform="rotate(-90 70 70)"/></svg><b class="tmv">'+fmtT(left)+'</b></div>'+
       '<div class="pills" style="justify-content:center;margin:4px 0 10px">'+[60,90,120,180].map(function(s){return '<button class="pill'+(TM.rest===s?' on':'')+'" onclick="tmRest('+s+')">'+(s<120?s+' s':s/60+' min')+'</button>'}).join('')+'</div>'+
       '<div class="tmr"><button class="g pill" onclick="tmRest(TM.rest-15)">− 15 s</button><button class="g pill on tmgo'+(TM.run?' ko':'')+'" onclick="tmToggle()">'+(TM.run?'Pause':'Lancer')+'</button><button class="g pill" onclick="tmRest(TM.rest+15)">+ 15 s</button></div>'+
       (TM.run||TM.acc?'<button class="note" style="display:block;margin:10px auto 0" onclick="tmReset()">Annuler</button>':'');
   }
-  el.innerHTML=h;tmTick();
+  els.forEach(function(el){el.innerHTML=h});tmSum();tmTick();
+}
+function tmLeft(){return TM.mode==='chrono'?tmElapsed():(TM.run?TM.end-Date.now():(TM.acc>0?TM.acc:TM.rest*1000))}
+function tmSum(){var t=TM.mode==='chrono'?fmtT(tmElapsed()):fmtT(tmLeft()+(TM.run?999:0)),lab=(TM.mode==='chrono'?'Chrono ':'Repos ')+t;
+  [].forEach.call(document.querySelectorAll('.tmsum'),function(s){s.textContent=TM.run||TM.acc?lab:''});
+  var vis=[].some.call(document.querySelectorAll('[data-tm]'),function(e){return e.offsetParent!==null&&!(e.closest('details')&&!e.closest('details').open)});
+  var pl=$('#tmpill');
+  if(TM.run&&!vis){if(!pl){pl=document.createElement('button');pl.id='tmpill';pl.className='g tap';pl.onclick=function(){if(document.body.classList.contains('open')){var d=$('#se .tmd');if(d){d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'})}return}goTab('force')};document.body.appendChild(pl)}
+    pl.innerHTML='<span>'+(TM.mode==='chrono'?'⏱️':'⏳')+'</span><b>'+(TM.mode==='chrono'?fmtT(tmElapsed()):fmtT(tmLeft()+999))+'</b>';pl.classList.toggle('ko',TM.mode==='rest'&&tmLeft()<10000)}
+  else if(pl){pl.remove()}
 }
 function tmTick(){
-  cancelAnimationFrame(TM.raf);var v=$('#tmv');if(!v||!TM.run||TAB!=='moi'){return}
-  if(TM.mode==='chrono'){v.innerHTML=fmtT(tmElapsed(),1)}
-  else{var left=TM.end-Date.now();v.innerHTML=fmtT(left+999);var rg=$('#tmrg');if(rg){var C=2*Math.PI*58;rg.setAttribute('stroke-dashoffset',C*(1-Math.max(0,left/(TM.rest*1000))));rg.setAttribute('stroke',left<10000?KO:OK)}if(left<=0){tmSched();return}}
-  TM.raf=requestAnimationFrame(tmTick);
+  cancelAnimationFrame(TM.raf);clearTimeout(TM.tt);if(!TM.run){tmSum();return}
+  var vs=document.querySelectorAll('.tmv');
+  if(TM.mode==='chrono'){[].forEach.call(vs,function(v){v.innerHTML=fmtT(tmElapsed(),1)})}
+  else{var left=TM.end-Date.now();[].forEach.call(vs,function(v){v.innerHTML=fmtT(left+999)});[].forEach.call(document.querySelectorAll('.tmrg'),function(rg){var C=2*Math.PI*58;rg.setAttribute('stroke-dashoffset',C*(1-Math.max(0,left/(TM.rest*1000))));rg.setAttribute('stroke',left<10000?KO:OK)});if(left<=0){tmSched();return}}
+  tmSum();
+  /* écran visible : animation fluide ; sinon une mise à jour par seconde suffit (moins de batterie) */
+  if(vs.length&&[].some.call(vs,function(v){return v.offsetParent!==null})){TM.raf=requestAnimationFrame(tmTick)}else{TM.tt=setTimeout(tmTick,1000)}
 }
 
 /* ---------- Musique (Spotify) : grande pochette, plusieurs playlists, lecture dans l'appli Spotify ---------- */
@@ -465,7 +481,7 @@ function renderMoi(){
     '<div class="g slide b3w"><div class="mch">Ta silhouette 3D 🧍</div><div class="b3in"><canvas id="b3c" class="b3c"></canvas><div class="b3w8" id="b3w8">Modelage de ta silhouette…</div><div class="b3fl"></div></div>'+
      '<div class="g seg" id="b3s" style="padding:3px;margin:4px 0 8px"><u></u><button class="on" onclick="setGoalView(0)">Aujourd’hui</button><button onclick="setGoalView(1)">À '+f(D?D.targets.weight:74,0)+' kg</button></div><div class="note" id="b3n" style="line-height:1.45"></div></div>'+
     '<div class="g slide"><div class="mch">Mensurations 📏</div><div id="msc"></div></div>'+
-    '<div class="g slide"><div class="mch">Chrono ⏱️</div><div id="tmc"></div></div>'+
+    '<div class="g slide"><div class="mch">Chrono ⏱️</div><div id="tmc" data-tm></div></div>'+
     '<div class="g slide"><div class="mch">Musique 🎧</div><div id="muc"></div></div>'+(cyOnSafe()?cyMoiSlide():'')+
    '</div><div class="dots"><i></i><i></i><i></i><i></i>'+(cyOnSafe()?'<i></i>':'')+'</div>'+petMoiCard()+
    '<h2>Appareils ⌚</h2><div class="dwslot">'+dvWidget()+'</div>'+

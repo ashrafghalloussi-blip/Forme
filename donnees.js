@@ -137,7 +137,7 @@ var TT={week:'Semaine',force:'Entraînement',glow:'Glow up',bilan:'Bilans',data:
 try{var _t=localStorage.getItem('forme_tab');if(_t!=null){SELIDX=+_t}}catch(e){}
 function uname(){try{var n=localStorage.getItem('forme_name');return n==null?'Gino':n}catch(e){return 'Gino'}}
 function greet(){var h=new Date().getHours(),n=uname().trim(),w=h<5?'Bonne nuit':h<18?'Bonjour':'Bonsoir',e=h<5?'🌙':h<12?'☀️':h<18?'👋':'🌙';return esc(w+(n?', '+n:''))+'<span class="emo">'+e+'</span>'}
-function mood(){if(!D||demoMode&&!live()){return ''}var S=formScore();return S.v==null?'':S.v>=80?' · en pleine forme 💪':S.v>=60?' · journée régulière 👌':' · récupère bien 🧘'}
+function mood(){if(!D||demoMode&&!live()){return ''}var S=formScore();return S.v==null?'':' · '+String(S.t||'').toLowerCase()+(S.v>=80?' 💪':S.v>=60?' 👌':' 🧘')}
 function today(){var t=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});return t.charAt(0).toUpperCase()+t.slice(1)}
 function setHead(){
   var nt=TAB==='week'?greet():esc(TAB==='data'?(CUR?CUR.name:'Données'):TAB==='moi'?(uname().trim()||'Moi'):TT[TAB]);if(setHead.l!==nt){var tl=$('#ttl');tl.innerHTML=nt;setHead.l=nt;var ln=tl.textContent.length;tl.style.setProperty('--fs',(ln<=13?34:Math.max(24,34-(ln-13)*1.7))+'px')}
