@@ -1,12 +1,15 @@
 {
- "version": "2026-11-28a",
- "note": "Données du bracelet (zone active, dépense, FC du jour, VO2 max) et clé secrète mise à l’abri",
+ "version": "2026-11-28b",
+ "note": "Petite correction : plus de fausse alerte « GmailApp » dans le journal",
  "fichiers": [
   {
    "nom": "Code",
    "chemin": "gs/Code.gs",
    "sha256": "9155dd21253352418d1bfadecf36e8cd8bde98970d73519f47d2a4e7bf70f0a9",
-   "contient": "getDashboardData"
+   "contient": "getDashboardData",
+   "autresNoms": [
+    "Code-complet"
+   ]
   },
   {
    "nom": "GoogleHealth",
@@ -30,7 +33,7 @@
   {
    "nom": "MiseAJour",
    "chemin": "gs/MiseAJour.gs",
-   "sha256": "f1e54b7228e197b4a8f33b5e001da8ff28d9bcc8c37de69c82130785c57aad8c",
+   "sha256": "4fbf8110c3ddcd2da8b79857f0a7bd74d63a952efbe500b5c486772cd3959d4f",
    "contient": "majFeuille",
    "nouveau": true
   }

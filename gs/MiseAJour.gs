@@ -125,6 +125,7 @@ function majInstaller() {
   if (!p.getProperty('CLE_SECRETE')) { throw new Error('Clé secrète introuvable : dis-le à Claude avant d’aller plus loin.'); }
   var proj = majAppel('get', '/content'); // vérifie l'accès
   (proj.files || []).forEach(function (f) {
+    if ((f.source || '').indexOf('function majFeuille(') >= 0) { return; } // ce fichier-ci ne compte pas
     var x = /\b(GmailApp|MailApp|DriveApp|CalendarApp|DocumentApp|FormApp)\b/.exec(f.source || '');
     if (x) { Logger.log('⚠️ Le fichier « ' + f.name + ' » utilise ' + x[1] + ' : dis-le à Claude, il faudra ajouter une autorisation.'); }
   });
