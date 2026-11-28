@@ -1,0 +1,38 @@
+{
+ "version": "2026-11-28a",
+ "note": "Données du bracelet (zone active, dépense, FC du jour, VO2 max) et clé secrète mise à l’abri",
+ "fichiers": [
+  {
+   "nom": "Code",
+   "chemin": "gs/Code.gs",
+   "sha256": "9155dd21253352418d1bfadecf36e8cd8bde98970d73519f47d2a4e7bf70f0a9",
+   "contient": "getDashboardData"
+  },
+  {
+   "nom": "GoogleHealth",
+   "chemin": "gs/GoogleHealth.gs",
+   "sha256": "632adb15ba0dfd4df76847f63a3c6d3917a0175e8a1c2694ac7d2b4e58e5b14c",
+   "contient": "ghSync",
+   "autresNoms": [
+    "Google Health"
+   ]
+  },
+  {
+   "nom": "Récupération",
+   "chemin": "gs/Recuperation.gs",
+   "sha256": "5322472bc95e574f7dd8c6d9032848e5956286ffd893ccdb96bc8e6e858fcd32",
+   "contient": "syncHealthToRecuperation",
+   "autresNoms": [
+    "Recuperation",
+    "Synchro santé"
+   ]
+  },
+  {
+   "nom": "MiseAJour",
+   "chemin": "gs/MiseAJour.gs",
+   "sha256": "f1e54b7228e197b4a8f33b5e001da8ff28d9bcc8c37de69c82130785c57aad8c",
+   "contient": "majFeuille",
+   "nouveau": true
+  }
+ ]
+}

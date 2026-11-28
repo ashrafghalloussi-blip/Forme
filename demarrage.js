@@ -37,7 +37,7 @@ function load(manual){
   call('dashboard').then(function(d){
     demoMode=false;LAST=Date.now();
     try{localStorage.setItem('forme_cache',JSON.stringify({t:LAST,d:d}))}catch(e){}
-    init(d);loadInsights();flushPending();ghCheck();loadMesSheet().then(function(){mergeWeights();renderWeek();if(TAB==='moi'){renderMoi()}});
+    init(d);loadInsights();flushPending();ghCheck();majCheck();loadMesSheet().then(function(){mergeWeights();renderWeek();if(TAB==='moi'){renderMoi()}});
     loadProfileSheet().then(function(){applyProfile();renderWeek();renderForce();setHead();paintAvatar();obCheck()});if(manual){toast('Données à jour')}
   }).catch(function(e){
     var c=cache();
@@ -53,7 +53,7 @@ function openSet(){
    fxHtml()+'<div style="height:14px"></div>'+
    '<div class="g setrow"><div><b style="font-weight:600">'+esc(petName())+', ta mascotte '+ANIM[PS.an].e+'</b><div class="note">Te salue, t’encourage et dort quand tu dors</div></div><button class="sw'+(PET.on?' on':'')+'" onclick="petToggle(this)" aria-label="Mascotte"><i></i></button></div>'+
    '<button class="g setrow tap" style="width:100%;text-align:left" onclick="openPetRoom()"><div><b style="font-weight:600">Personnaliser ta mascotte 🐾</b><div class="note">Chat, chien ou requin, tenues, notifications</div></div><svg viewBox="0 0 24 24" style="width:18px;height:18px;color:var(--m)"><path d="M9 6l6 6-6 6"/></svg></button>'+
-   (typeof cySetRow==='function'?cySetRow():'')+ghSetRow()+
+   (typeof cySetRow==='function'?cySetRow():'')+ghSetRow()+majSetRow()+
    (live()?'<button class="g pill" style="width:100%;padding:14px;margin-bottom:22px" onclick="closeSh();load(true)">Actualiser mes données</button>':'')+
    '<div class="lab" style="margin:6px 4px 8px;font-size:15px;color:var(--t);font-weight:600">Données détaillées</div><div class="glbt" style="margin:0 0 14px"><button class="g pill" onclick="closeSh();goTab(\'bilan\')">📈 Bilans</button><button class="g pill" onclick="closeSh();goTab(\'data\')">🗂️ Ta feuille</button></div>'+
    '<button class="g setrow tap" style="width:100%;text-align:left" onclick="closeSh();openOB(1)"><div><b style="font-weight:600">Modifier mon profil 👤</b><div class="note">Objectif, habitudes, cibles</div></div><svg viewBox="0 0 24 24" style="width:18px;height:18px;color:var(--m)"><path d="M9 6l6 6-6 6"/></svg></button>'+
@@ -82,7 +82,7 @@ function resetSet(){CFG=null;D=null;try{localStorage.removeItem('forme_cfg');loc
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&TAB==='moi'){start3d();tmTick();tmSched()}if(!document.hidden&&live()&&!gs()&&Date.now()-LAST>5*60e3){load()}});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!gs()){navigator.serviceWorker.register('sw.js').catch(function(){})}
 calm();setTimeout(lqBuild,300);lqSensor();
-var FORME_V='28 nov. 2026 · mode simple et fiches ⓘ';
+var FORME_V='28 nov. 2026 · feuille à jour en un bouton';
 /* ---------- Google Health (bracelet Fitbit lu directement) ---------- */
 var GHS=null;
 function ghUrl(){return CFG&&CFG.url?CFG.url+'?page=google&key='+encodeURIComponent(CFG.key):''}
@@ -93,6 +93,25 @@ function ghSetRow(){if(!GHS||!GHS.configure){return ''}
   return '<div class="g setrow"><div><b style="font-weight:600">Google Health ⌚</b><div class="note">'+(GHS.connecte?'Connecté'+(GHS.derniere?' · lu le '+esc(GHS.derniere):'')+(GHS.joursRestants!=null?' · à renouveler dans '+GHS.joursRestants+' j':''):esc(GHS.message||'À connecter'))+'</div></div><button class="g pill'+(GHS.connecte?'':' on')+'" onclick="ghOpen()">'+(GHS.connecte?'Renouveler':'Connecter')+'</button></div>'}
 var _ghWeek=renderWeek;renderWeek=function(){_ghWeek.apply(this,arguments);if(!ghNeeds()){return}var v=$('#v-week');if(!v||$('#ghwarn')){return}
   v.insertAdjacentHTML('afterbegin','<div class="g" id="ghwarn" style="margin:4px 0 14px;padding:14px 16px;display:flex;align-items:center;gap:12px"><div style="flex:1;min-width:0"><b style="font-weight:600">⌚ Google Health à reconnecter</b><div class="note" style="margin-top:3px;line-height:1.4">L’autorisation expire tous les 7 jours. Un clic et c’est reparti.</div></div><button class="g pill on" style="flex:none" onclick="ghOpen()">Reconnecter</button></div>')};
+
+/* ---------- Mise à jour de la feuille en un bouton ---------- */
+var MJS=null,MJV=null,MJRUN=false;
+function majCheck(){if(!CFG||!CFG.url){return}
+  Promise.all([call('majetat').catch(function(){return null}),fetch('gs/version.json?t='+Date.now()).then(function(r){return r.ok?r.json():null}).catch(function(){return null})])
+  .then(function(a){MJS=a[0]&&a[0].installe?a[0]:null;MJV=a[1];if(majDispo()){renderWeek()}})}
+function majDispo(){return !!(MJS&&MJV&&MJV.version&&MJS.version!==MJV.version)}
+function majSetRow(){if(!MJS){return ''}var d=majDispo();
+  return '<div class="g setrow"><div><b style="font-weight:600">Feuille Google 📄</b><div class="note">'+(d?'Nouvelle version disponible'+(MJV.note?' : '+esc(MJV.note):''):'À jour'+(MJS.le?' · le '+esc(MJS.le):''))+'</div></div>'+(d?'<button class="g pill on majb" onclick="majRun(this)">Mettre à jour</button>':'')+'</div>'}
+function majRun(b){if(MJRUN){return}MJRUN=true;var bs=document.querySelectorAll('.majb');[].forEach.call(bs,function(x){x.textContent='Mise à jour…';x.disabled=true});
+  toast('Mise à jour de ta feuille… (jusqu’à 1 minute)');
+  call('maj').then(function(r){MJRUN=false;
+    if(r&&r.ok){MJS.version=r.version;MJS.le=new Date().toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});toast(r.dejaAJour?'Ta feuille était déjà à jour':'Feuille à jour ✅');var w=$('#majwarn');if(w){w.remove()}
+      [].forEach.call(document.querySelectorAll('.majb'),function(x){var row=x.closest('.setrow');if(row){row.outerHTML=majSetRow()}});
+      if(typeof load==='function'){setTimeout(load,800)}}
+    else{throw new Error(r&&r.message||'Échec')}})
+  .catch(function(e){MJRUN=false;[].forEach.call(document.querySelectorAll('.majb'),function(x){x.textContent='Réessayer';x.disabled=false});toast('Mise à jour impossible : '+String(e.message||e).slice(0,140))})}
+var _majWeek=renderWeek;renderWeek=function(){_majWeek.apply(this,arguments);if(!majDispo()){return}var v=$('#v-week');if(!v||$('#majwarn')){return}
+  v.insertAdjacentHTML('afterbegin','<div class="g" id="majwarn" style="margin:4px 0 14px;padding:14px 16px;display:flex;align-items:center;gap:12px"><div style="flex:1;min-width:0"><b style="font-weight:600">📄 Nouvelle version de ta feuille</b><div class="note" style="margin-top:3px;line-height:1.4">'+(MJV.note?esc(MJV.note):'Un clic pour l’installer, rien à copier.')+'</div></div><button class="g pill on majb" style="flex:none" onclick="majRun(this)">Mettre à jour</button></div>')};
 
 /* ---------- Chaque onglet démarre de façon indépendante : une erreur n'en bloque qu'un ---------- */
 [['renderWeek','v-week','Semaine'],['renderForce','v-force','Entraînement'],['renderBilan','v-bilan','Bilans'],['renderMoi','v-moi','Moi'],['renderGlow','v-glow','Glow up']].forEach(function(g){
