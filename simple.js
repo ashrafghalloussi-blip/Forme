@@ -74,10 +74,15 @@ var INFO={
  hrv:{re:/^Variabilit/,t:'Variabilité cardiaque & oxygène',
   q:'La VFC (variabilité de la fréquence cardiaque) mesure les petites différences de temps entre deux battements. Plus elle est haute, plus ton corps est reposé. L’oxygène (SpO₂) dit à quel point ton sang est chargé en oxygène.',
   s:['⌚ Ta montre, la nuit','📱 Google Health'],
-  c:[['VFC','Moyenne de tes nuits, en millisecondes. Elle est très personnelle : compare-la seulement à toi-même.'],['Oxygène','Moyenne de tes nuits, en %.'],['Respiration','Nombre de respirations par minute pendant ta nuit.']],
-  r:fmR(['95 – 100 %','Oxygène normal'],['90 – 94 %','À surveiller'],['< 90 %','Parles-en à un médecin']),
+  c:function(){var b=D&&D.reports&&D.reports.yearAgg&&D.reports.yearAgg.vfc;return[['VFC','Moyenne de tes nuits, en millisecondes. Elle est très personnelle : on la compare seulement à toi-même.'],['Ta moyenne',b?f(b)+' ms depuis le début de l’année : c’est ta référence.':'Elle se calcule dès que ta montre a envoyé quelques nuits.'],['Oxygène','Moyenne de tes nuits, en %.'],['Respiration','Nombre de respirations par minute pendant ta nuit.']]},
+  rt:'Repères VFC (comparée à ta moyenne)',
+  r:function(){var b=D&&D.reports&&D.reports.yearAgg&&D.reports.yearAgg.vfc;
+    return b?fmR(['≥ '+f(b*.95)+' ms','Bien reposé'],[f(b*.9)+' – '+f(b*.95)+' ms','Un peu fatigué'],['< '+f(b*.9)+' ms','Allège ta séance'])
+      :fmR(['≥ ta moyenne','Bien reposé'],['−5 à −10 %','Un peu fatigué'],['< −10 %','Allège ta séance'])},
+  r2t:'Repères oxygène',
+  r2:fmR(['95 – 100 %','Normal'],['90 – 94 %','À surveiller'],['< 90 %','Parles-en à un médecin']),
   u:'Une VFC qui baisse plusieurs jours de suite = fatigue accumulée : allège tes séances et soigne ton sommeil.',
-  ref:'Les valeurs d’oxygène d’une montre sont moins précises qu’un appareil médical.'},
+  ref:'Seuils VFC : −5 % de ta moyenne = vigilance, −10 % = fatigue (ceux de l’onglet Paramètres de ta feuille). Les valeurs d’oxygène d’une montre sont moins précises qu’un appareil médical.'},
  vo2:{re:/^Cœur & VO2/,t:'Cœur & VO2 max ❤️',
   q:'La VO2 max, c’est la quantité maximale d’oxygène que ton corps peut utiliser pendant un effort. Plus elle est haute, plus ton cœur est en forme. Ton âge cardio, c’est l’âge auquel ta VO2 max correspond en moyenne.',
   s:['🧮 Calcul (âge + FC repos)','⌚ Ton bracelet','🚶 Test de marche'],
@@ -189,7 +194,8 @@ function fmInfo(k,back){var I=INFO[k];if(!I){return}FMBACK=back||null;
    '<h4>C’est quoi ?</h4><p>'+I.q+'</p>'+
    (I.s?'<h4>D’où ça vient ?</h4><div class="src">'+I.s.map(function(x){return '<span>'+x+'</span>'}).join('')+'</div>':'')+
    (c?'<h4>Comment c’est calculé ?</h4><div class="calc">'+c.map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div>':'')+
-   (r?'<h4>Les repères</h4><div class="scale">'+r.map(function(x){return '<div class="'+x[0]+'"><b>'+x[1]+'</b>'+x[2]+'</div>'}).join('')+'</div>':'')+
+   (r?'<h4>'+(I.rt||'Les repères')+'</h4><div class="scale">'+r.map(function(x){return '<div class="'+x[0]+'"><b>'+x[1]+'</b>'+x[2]+'</div>'}).join('')+'</div>':'')+
+   (I.r2?'<h4>'+(I.r2t||'Autres repères')+'</h4><div class="scale">'+fmV(I.r2).map(function(x){return '<div class="'+x[0]+'"><b>'+x[1]+'</b>'+x[2]+'</div>'}).join('')+'</div>':'')+
    (I.u?'<h4>À quoi ça te sert ?</h4><p>'+I.u+'</p>':'')+
    (I.ref?'<div class="ref">'+I.ref+'</div>':'')+
    (FMBACK?'<button class="g pill bk" onclick="openW(FMBACK)">‹ Revenir aux chiffres</button>':'')+'</div>')}

@@ -44,6 +44,7 @@ function bnCompact(s){
   if(big){v=big.innerHTML;var no=s.querySelector('.big~.note');n=no?no.textContent:''}
   else if(duo){var c=[].slice.call(duo.children);if(!c.length){return false}var b0=c[0].querySelector('b');if(!b0||/empty/.test(b0.className)){return false}
     v=b0.innerHTML;n=c.slice(1).map(function(x){var sp=x.querySelector('span'),bb=x.querySelector('b');return (sp?sp.textContent:'')+' '+(bb?bb.textContent:'')}).join(' · ');
+    var e0=c[0].querySelector('em');if(e0&&/réf\./.test(e0.textContent)){n=e0.textContent.replace('moyenne hebdo · ','')+(n?' · '+n:'')}
     var nn=s.querySelector('.duo~.note');if(nn&&/Respiration/.test(nn.textContent)){n+=' · '+nn.textContent.replace(' en moyenne la nuit','').replace('Respiration','resp.')}}
   else{return false}
   s.innerHTML='<div class="lab">'+(lab?lab.innerHTML:'')+'</div><div class="big">'+v+'</div><div class="note">'+n+'</div>';
