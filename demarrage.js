@@ -87,7 +87,7 @@ function resetSet(){CFG=null;D=null;try{localStorage.removeItem('forme_cfg');loc
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&TAB==='moi'){start3d();tmTick();tmSched()}if(!document.hidden&&live()&&!gs()&&Date.now()-LAST>5*60e3){load()}});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!gs()){navigator.serviceWorker.register('sw.js').catch(function(){})}
 calm();setTimeout(lqBuild,300);lqSensor();
-var FORME_V='28 nov. 2026 · bracelet en direct';
+var FORME_V='29 nov. 2026 · kit iPhone';
 /* ---------- Google Health (bracelet Fitbit lu directement) ---------- */
 var GHS=null;
 function ghUrl(){return CFG&&CFG.url?CFG.url+'?page=google&key='+encodeURIComponent(CFG.key):''}

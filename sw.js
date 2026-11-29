@@ -1,9 +1,9 @@
 /* Forme : garde l'appli disponible hors ligne et envoie les petits mots de ta mascotte.
    Les données viennent de ta feuille et ne sont pas mises en cache ici. */
-var C = 'forme-v10';
+var C = 'forme-v11';
 var META = 'forme-meta';
 var FILES = ['./', './index.html', './style.css', './base.js', './donnees.js', './moi.js', './profil.js', './seance.js', './objectifs.js',
-  './glow.js', './variantes.js', './mascotte.js', './cycle.js', './sante.js', './accueil.js', './simple.js', './demarrage.js', './manifest.json', './icon-192.png', './icon-512.png'];
+  './glow.js', './variantes.js', './mascotte.js', './cycle.js', './sante.js', './accueil.js', './simple.js', './iphone.js', './demarrage.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(C).then(function (c) { return c.addAll(FILES); }));

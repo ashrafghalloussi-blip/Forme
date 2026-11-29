@@ -1,11 +1,11 @@
 {
- "version": "2026-11-28c",
- "note": "Pas, calories et cœur à jour dès que tu ouvres Forme",
+ "version": "2026-11-29a",
+ "note": "Prépare les feuilles des testeurs iPhone (réception d’Apple Santé)",
  "fichiers": [
   {
    "nom": "Code",
    "chemin": "gs/Code.gs",
-   "sha256": "852a5b721638910d842ba7a1c8feb39689c7f3ccae57e2530c431ecb18815dcf",
+   "sha256": "b1d6b6b1f8af1770999337145f7b695a438632de913b8e04467521a7750a3ae1",
    "contient": "getDashboardData",
    "autresNoms": [
     "Code-complet"
@@ -23,7 +23,7 @@
   {
    "nom": "Récupération",
    "chemin": "gs/Recuperation.gs",
-   "sha256": "5322472bc95e574f7dd8c6d9032848e5956286ffd893ccdb96bc8e6e858fcd32",
+   "sha256": "3037932418650e04fb68957a5be7c5e9af01f5b6f25fc2dbfe95548c173791a6",
    "contient": "syncHealthToRecuperation",
    "autresNoms": [
     "Recuperation",
@@ -36,6 +36,13 @@
    "sha256": "4fbf8110c3ddcd2da8b79857f0a7bd74d63a952efbe500b5c486772cd3959d4f",
    "contient": "majFeuille",
    "nouveau": true
+  },
+  {
+   "nom": "Testeur",
+   "chemin": "gs/Testeur.gs",
+   "contient": "testeurInstaller",
+   "nouveau": true,
+   "sha256": "9f2d7f6569bc01f604f17395aa4de891d94288b843538512f14acc8a303dba73"
   }
  ]
 }

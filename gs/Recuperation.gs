@@ -119,7 +119,7 @@ function syncHealthToRecuperation() {
   });
 
   // 2 bis. Google Health (lecture directe du bracelet Fitbit) : passe avant Santé Connect quand elle existe
-  readSheet('Google Health').forEach(r => {
+  readSheet('Google Health').concat(readSheet('Apple Santé')).forEach(r => {
     const d = toDateKey(r['Date']);
     if (!d) return;
     const rec = ensure(d);

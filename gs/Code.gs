@@ -27,6 +27,7 @@ function doGet(e) {
       else if (param.api === 'save') { out = saveSaisie(param); }
       else if (param.api === 'profil') { out = saveProfil(param); }
       else if (param.api === 'gh') { out = (typeof ghStatut === 'function') ? ghStatut() : { configure: false }; }
+      else if (param.api === 'hae') { out = (typeof haeEtat === 'function') ? haeEtat() : { testeur: false }; }
       else if (param.api === 'live') { out = (typeof ghDirect === 'function') ? ghDirect() : { ok: false }; }
       else if (param.api === 'majetat') { out = (typeof majEtat === 'function') ? majEtat() : { installe: false }; }
       else if (param.api === 'maj') { out = (typeof majFeuille === 'function') ? majFeuille() : { ok: false, message: 'Mise à jour pas installée.' }; }
@@ -119,6 +120,12 @@ function saveProfil(p) {
   return { ok: true, lignes: data.length };
 }
 
+// Onglets « Google Health » (Fitbit) et « Apple Santé » (iPhone) : même format, lus ensemble
+function santeLignes() {
+  var a = rows('Google Health'), b = rows('Apple Santé');
+  if (b.length > 1) { a = (a.length ? a : [b[0]]).concat(b.slice(1)); }
+  return a;
+}
 function rows(name) {
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
   return sh ? sh.getDataRange().getValues() : [];
@@ -222,7 +229,7 @@ function buildDays() {
     o.sleep = sl[s].total; o.deep = sl[s].deep; o.rem = sl[s].rem;
   }
   // Sommeil lu directement chez Google Health (bracelet Fitbit) : il passe avant le reste
-  var gh = rows('Google Health');
+  var gh = santeLignes();
   for (var g = 1; g < gh.length; g++) {
     var dg = key(gh[g][0]), som = pos(gh[g][5]);
     if (dg && som) { var og = get(dg); og.sleep = som / 60; og.deep = (num(gh[g][6]) || 0) / 60; og.rem = (num(gh[g][7]) || 0) / 60; }
@@ -470,6 +477,12 @@ function widgetData() {
 function doPost(e) {
   var out;
   try {
+    var qs = (e && e.parameter) || {};
+    if (qs.api === 'hae') { // envoi direct de l'appli iPhone « Health Auto Export »
+      out = (!CLE_SECRETE || String(qs.key || '') !== CLE_SECRETE) ? { error: 'Code secret incorrect' }
+        : (typeof haeRecevoir === 'function' ? haeRecevoir(JSON.parse((e.postData && e.postData.contents) || '{}')) : { error: 'Réception Apple Santé pas installée' });
+      return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+    }
     var p = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (!CLE_SECRETE || String(p.key || '') !== CLE_SECRETE) { out = { error: 'Code secret incorrect' }; }
     else if (p.action === 'seance') { out = saveSeance(p); }
