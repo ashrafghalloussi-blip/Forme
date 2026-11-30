@@ -117,6 +117,14 @@ function saveProfil(p) {
   var rowsOut = [['Clé', 'Question', 'Réponse']].concat(data.map(function (r) { return [String(r[0] || ''), String(r[1] || ''), String(r[2] == null ? '' : r[2])]; }));
   sh.clearContents();
   sh.getRange(1, 1, rowsOut.length, 3).setNumberFormat('@').setValues(rowsOut);
+  // les cibles du profil remplacent celles de l'onglet Paramètres (utilisées par la Synthèse)
+  var cib = {}; data.forEach(function (r) { cib[String(r[0] || '')] = num(r[2]); });
+  var lien = { 'Objectif poids': cib.c_poids, 'Cible calories': cib.c_kcal, 'Cible protéines': cib.c_prot, 'Objectif hydratation': cib.c_eau, 'Seuil sommeil minimal': cib.c_sommeil };
+  var pa = ss.getSheetByName('Paramètres');
+  if (pa && pa.getLastRow() > 1) {
+    var lab = pa.getRange(2, 1, pa.getLastRow() - 1, 1).getValues();
+    lab.forEach(function (l, i) { var v = lien[String(l[0]).trim()]; if (v !== null && v !== undefined && isFinite(v)) { pa.getRange(i + 2, 2).setValue(v); } });
+  }
   return { ok: true, lignes: data.length };
 }
 

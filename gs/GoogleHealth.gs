@@ -100,6 +100,7 @@ function ghJeton() {
 }
 
 // Liste des points d'un type de données, avec un filtre de date (plusieurs écritures essayées)
+var GH_DIAG = {};
 function ghListe(type, filtres) {
   var tok = ghJeton(), essais = (filtres || []).concat(['']), derniere = '';
   for (var i = 0; i < essais.length; i++) {
@@ -116,8 +117,9 @@ function ghListe(type, filtres) {
       page = j.nextPageToken || '';
       if (!page) { break; }
     }
-    if (ok) { return out; }
+    if (ok) { GH_DIAG[type] = { filtre: essais[i] || '(aucun)', nombre: out.length, exemple: out.length ? JSON.stringify(out[out.length - 1]).slice(0, 1500) : '' }; return out; }
   }
+  GH_DIAG[type] = { filtre: 'tous refusés', nombre: 0, exemple: derniere };
   throw new Error(type + ' : filtre refusé ' + derniere);
 }
 
@@ -311,6 +313,14 @@ function ghSync(rapide) {
   p.setProperty('GH_DERNIERE', String(Date.now()));
   p.setProperty('GH_ERREURS', JSON.stringify(erreurs));
   p.deleteProperty('GH_ERREUR');
+  if (!rapide) { // petit journal technique pour Claude (onglet « Diagnostic »)
+    try {
+      var dg = ss.getSheetByName('Diagnostic') || ss.insertSheet('Diagnostic'), lg = [['Lecture', 'Filtre utilisé', 'Nombre', 'Exemple (dernier point)']];
+      Object.keys(GH_DIAG).forEach(function (t) { lg.push([t, GH_DIAG[t].filtre, GH_DIAG[t].nombre, GH_DIAG[t].exemple]); });
+      lg.push(['erreurs', Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm'), erreurs.length, erreurs.join(' | ').slice(0, 2000)]);
+      dg.clearContents(); dg.getRange(1, 1, lg.length, 4).setValues(lg);
+    } catch (x) {}
+  }
   return { ok: true, jours: cles.length, modifs: modifs, erreurs: erreurs };
 }
 

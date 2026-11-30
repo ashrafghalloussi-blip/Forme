@@ -105,7 +105,7 @@ function ghVo2(){var a=ghArr('vo2'),k=D.week.keys;for(var i=a.length-1;i>=0;i--)
 var _ghAl=alerts;alerts=function(){var a=_ghAl.apply(this,arguments);try{
   var B=ghBal();if(B&&!B.partial&&B.avg<-1000){a.unshift(['ko','Déficit moyen de '+f(-B.avg)+' kcal par jour : trop fort pour garder ton muscle.'])}
   if(ghHas('azm')){var A=ghAzm();if(A.sum>=GH_AZM){a.push(['ok','Zone active : '+f(A.sum)+' min cette semaine, repère de '+GH_AZM+' atteint.'])}}
-  var t=ghArr('tdev'),lt=null;for(var i=t.length-1;i>=0;i--){if(t[i]!=null){lt=t[i];break}}
+  var t=ghArr('tdev').filter(function(v){return v!=null}),lt=t.length>=2&&t[t.length-2]>=.5?t[t.length-1]:null; /* deux nuits de suite, sinon la montre se cale encore */
   if(lt!=null&&lt>=.5){a.unshift(['ko','Température de nuit +'+f(lt,1)+' °C au-dessus de ta base : fatigue ou début de rhume possible, vas-y doucement.'])}
 }catch(e){}return a};
 
