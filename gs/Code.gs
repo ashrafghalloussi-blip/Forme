@@ -461,7 +461,7 @@ function widgetData() {
   }
   var lw = d.weights.length ? d.weights[0].v : null;
   var zero = w.muscles.filter(function (m) { return m.s === 0; }).map(function (m) { return m.n; });
-  return {
+  return Object.assign({
     sleep: f(avg(w.sleep), 1, 'h'),
     rhr: f(avg(w.rhr), 0, 'bpm'),
     vfc: f(avg(w.vfc), 0, 'ms'),
@@ -476,6 +476,37 @@ function widgetData() {
     water: f(avg(w.water), 1, 'L'),
     zeroCount: zero.length,
     zero: zero.length ? zero.join(', ') : 'Aucun'
+  }, widgetJour(d));
+}
+
+// Chiffres du jour pour les widgets (même calcul que l'appli Forme)
+function widgetJour(d) {
+  var w = d.week, tg = d.targets || {}, t = w.today, site = 'https://ashrafghalloussi-blip.github.io/Forme/';
+  function sep(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function hm(h) { if (h === null || h === undefined) { return '—'; } var m = Math.round(h * 60); return Math.floor(m / 60) + ' h ' + ('0' + (m % 60)).slice(-2); }
+  // pas d'aujourd'hui
+  var pas = (w.steps && w.steps[t] !== null && w.steps[t] !== undefined) ? w.steps[t] : 0, obj = tg.steps || 10000;
+  var pct = Math.max(0, Math.min(100, Math.round(pas / obj * 100)));
+  // dernière nuit
+  var iN = -1; for (var i = w.sleep.length - 1; i >= 0; i--) { if (w.sleep[i] !== null && w.sleep[i] !== undefined) { iN = i; break; } }
+  var som = iN >= 0 ? w.sleep[iN] : null, deep = iN >= 0 && w.deep ? w.deep[iN] : null, cible = tg.sleep || 7;
+  // Forme du jour (sommeil + FC repos comparée à ta moyenne de l'année)
+  var lr = last(w.rhr), base = (d.reports && d.reports.yearAgg && d.reports.yearAgg.rhr) || avg(w.rhr), sc = [];
+  if (som !== null && som <= 12) { sc.push(som >= 8 ? 100 : som >= 7 ? 85 + (som - 7) * 15 : Math.max(0, 85 - (7 - som) * 25)); }
+  if (lr !== null && base) { var dd = lr - base; sc.push(dd <= -2 ? 100 : dd <= 0 ? 90 + (-dd) * 5 : Math.max(0, 90 - dd * 12)); }
+  var fv = sc.length ? Math.round(avg(sc)) : null;
+  var fc = fv === null ? '#8E939C' : fv >= 80 ? '#7FCFA3' : fv >= 60 ? '#F2B65A' : '#FF7A7A';
+  return {
+    pas_jour: sep(pas), pas_n: pas, pas_obj: 'sur ' + sep(obj), pas_pct: pct,
+    pas_coul: pct >= 100 ? '#7FCFA3' : '#5B8CFF',
+    som_nuit: hm(som), som_info: deep !== null && deep !== undefined ? 'profond ' + hm(deep) : 'dernière nuit',
+    som_pct: som === null ? 0 : Math.max(0, Math.min(100, Math.round(som / cible * 100))),
+    som_coul: som === null ? '#8E939C' : som >= cible ? '#7FCFA3' : som >= cible - 1 ? '#F2B65A' : '#FF7A7A',
+    forme_note: fv === null ? '—' : String(fv), forme_pct: fv === null ? 0 : fv,
+    forme_txt: fv === null ? 'Pas assez de données' : fv >= 80 ? 'Prêt à pousser' : fv >= 60 ? 'Séance normale' : 'Lève le pied',
+    forme_coul: fc,
+    maj: Utilities.formatDate(new Date(), TZ, 'HH:mm'),
+    lien_pas: site + '#voir=pas', lien_sommeil: site + '#voir=sommeil', lien_forme: site + '#voir=forme'
   };
 }
 

@@ -1,11 +1,11 @@
 {
- "version": "2026-11-30a",
- "note": "Tes cibles du profil recopiées dans Paramètres + journal pour réparer le sommeil Google Health",
+ "version": "2026-12-03a",
+ "note": "Données pour tes widgets : pas du jour, dernière nuit, Forme du jour",
  "fichiers": [
   {
    "nom": "Code",
    "chemin": "gs/Code.gs",
-   "sha256": "b5993422c9c23662855d89580ad3dabb239ce861c0df5fed9fe9bdb098d290da",
+   "sha256": "3df4f131cb527a53a2e0b41a2a02f5bc42494d08c9688161393e4ca4d9d3d113",
    "contient": "getDashboardData",
    "autresNoms": [
     "Code-complet"

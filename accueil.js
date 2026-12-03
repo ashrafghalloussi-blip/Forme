@@ -175,3 +175,15 @@ var _tmSe=seRender;seRender=function(){
   renderTimer();
 };
 setTimeout(function(){if(TM.run){tmSched();tmTick()}},1200);
+
+/* Liens d'ouverture depuis un widget : …/Forme/#voir=pas | sommeil | forme | nutrition | eau | chrono */
+var VOIR=(/^#voir=([a-z]+)/.exec(location.hash||'')||[])[1]||null;
+function voirAller(){if(!VOIR||typeof D==='undefined'||!D||!D.week){return}var k=VOIR;VOIR=null;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  var vw=document.getElementById('v-week');if(vw&&!vw.classList.contains('on')&&typeof goTab==='function'){try{goTab('week')}catch(e){}}
+  setTimeout(function(){var M={pas:'steps',sommeil:'sleep',forme:'form',nutrition:'nutri'};
+    if(M[k]&&typeof DT!=='undefined'&&DT[M[k]]){openW(M[k])}
+    else if(k==='eau'){var e=document.getElementById('eauc');if(e){e.scrollIntoView({behavior:'smooth',block:'center'})}}
+    else if(k==='chrono'&&typeof goTab==='function'){goTab('force')}},350)}
+window.addEventListener('hashchange',function(){var m=/^#voir=([a-z]+)/.exec(location.hash||'');if(m){VOIR=m[1];voirAller()}});
+var _voirWeek=renderWeek;renderWeek=function(){_voirWeek.apply(this,arguments);if(VOIR){voirAller()}};
