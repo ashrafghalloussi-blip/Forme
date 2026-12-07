@@ -220,7 +220,9 @@ function alerts(){
   if(pr!=null&&pr<t.prot*.9){a.push(['ko','Protéines '+f(pr)+' g/jour, sous ta cible de '+f(t.prot)+' g.'])}
   if(wa!=null&&wa<t.water*.75){a.push(['ko','Hydratation '+f(wa,1)+' L/jour, loin des '+f(t.water,1)+' L.'])}
   var z=w.muscles.filter(function(m){return m.s===0}).map(function(m){return m.n});
-  if(z.length){a.push(['ko',z.join(', ')+' : aucune série cette semaine.'])}
+  var jsem=(new Date().getDay()+6)%7;
+  if(z.length&&z.length===w.muscles.length){if(jsem>=2){a.push(['ko','Pas encore de séance cette semaine.'])}}
+  else if(z.length&&jsem>=3){a.push(['ko','Pas encore travaillé cette semaine : '+(z.length>3?z.slice(0,3).join(', ').toLowerCase()+' et '+(z.length-3)+' autre'+(z.length>4?'s':''):z.join(', ').toLowerCase())+'.'])}
   if(tr&&tr.slope<-0.01){a.push(['ok','Poids en baisse : '+f(tr.slope*7,1)+' kg par semaine.'])}
   if(pr!=null&&pr>=t.prot){a.push(['ok','Protéines au-dessus de ta cible ('+f(pr)+' g/jour).'])}
   if(so!=null&&so<=t.sodium){a.push(['ok','Sodium sous le plafond ('+f(so)+' mg/jour).'])}

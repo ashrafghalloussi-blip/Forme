@@ -14,6 +14,9 @@
 '.fbr{grid-column:1/3;padding:15px 14px 14px;text-align:left}.fbh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.fbh .lab{margin:0}.mrchip{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:99px;color:var(--ok);background:rgba(127,207,163,.1);white-space:nowrap}.mrchip.ko{color:#F2B65A;background:rgba(242,182,90,.12)}.mrno{margin:-4px 0 12px;font-size:12.5px;line-height:1.4}'+
 '.mrg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 6px}.mrx{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}.mrring{position:relative;width:46px;height:46px}.mrring svg{width:46px;height:46px}.mrring b{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:700}'+
 '.mrx .n{font-size:12.5px;font-weight:600;margin-top:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrx .s{font-size:10.5px;color:var(--m);margin-top:1px;white-space:nowrap}'+
+'.tdy{display:flex;flex-direction:column;align-items:stretch!important;gap:12px;margin-bottom:6px}.tdy>.g{margin:0!important;animation:none;transform:none!important;opacity:1!important}.tdal{margin-top:14px;padding-top:4px;border-top:1px solid var(--l)}.tdal .al{padding:9px 0;font-size:13px}.tdal .al:last-child{padding-bottom:0}'+
+'.tdco{padding:16px 18px}.tdco #tip{padding:0;background:none;border:0;box-shadow:none}.tdco #tip .tipe{flex-basis:36px;height:36px;font-size:18px;border-radius:12px}.tdco #tip .tipt{font-size:13.5px;line-height:1.45}.tdco #tip .tipc{gap:12px}'+
+'.tdsep{height:1px;background:var(--l);margin:14px 0}.tdco #ccs .ccx{-webkit-line-clamp:3;font-size:13.5px;margin-top:8px}.tdco #ccs #ccbtn{padding:8px 14px!important;font-size:13px;margin-top:10px!important}'+
 '.rsc{margin:4px 0 14px;padding:16px}.rsc .q{font-weight:600;font-size:15.5px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}.rsc .q button{background:none;border:0;color:var(--m);font-size:13px}'+
 '.rsb{display:flex;gap:6px}.rsb button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px 9px;border-radius:16px;border:0;background:rgba(var(--fgr),.06);color:var(--t);font-size:11px}'+
 '.rsb button span{font-size:24px;line-height:1}.rsb button:active{transform:scale(.95);background:rgba(var(--acr),.25)}.rsc .ok{font-size:14px;line-height:1.5}';
@@ -113,3 +116,17 @@ function rsBilan(){var L={};(D&&D.ressentis||[]).forEach(function(x){if(x.r>0&&x
 var _rsWeek=renderWeek;renderWeek=function(){_rsWeek.apply(this,arguments);try{var v=document.getElementById('v-week');if(!v||!D||!D.week){return}
   if(typeof DT!=='undefined'&&DT.form){DT.form[3]+=rsBilan()}
   if(!document.getElementById('rsc')&&!(typeof demoMode!=='undefined'&&demoMode&&!(typeof live==='function'&&live()))){var h=rsCarte();if(h){var c0=document.getElementById('c0'),hd=c0&&c0.previousElementSibling;if(hd){hd.insertAdjacentHTML('beforebegin',h)}else{v.insertAdjacentHTML('afterbegin',h)}}}}catch(e){}};
+
+/* ---------- « Aujourd'hui » : plus de carrousel, deux cartes empilées ---------- */
+function tdyBuild(){var c=document.getElementById('c0');if(!c||!c.classList.contains('car')){return}
+  var sl=[].slice.call(c.children),hero=sl[0],al=sl[1],tip=document.getElementById('tip'),cc=document.getElementById('ccs');if(!hero){return}
+  var d=c.nextElementSibling;if(d&&d.classList.contains('dots')){d.remove()}
+  var h=c.previousElementSibling;if(h){var sw=h.querySelector('.swh');if(sw){sw.remove()}}
+  var box=document.createElement('div');box.className='tdy';box.id='c0';
+  hero.classList.remove('slide');hero.classList.add('hero-c');
+  if(al&&al!==tip&&al!==cc&&al.querySelector('.al')){var t=document.createElement('div');t.className='tdal';t.innerHTML=[].map.call(al.querySelectorAll('.al'),function(x){return x.outerHTML}).join('');hero.appendChild(t)}
+  box.appendChild(hero);
+  if(tip||cc){var co=document.createElement('div');co.className='g tdco';if(tip){tip.className='';co.appendChild(tip)}if(tip&&cc){var sp=document.createElement('div');sp.className='tdsep';co.appendChild(sp)}if(cc){cc.className='';co.appendChild(cc)}box.appendChild(co)}
+  c.parentNode.replaceChild(box,c)}
+var _tdyWeek=renderWeek;renderWeek=function(){_tdyWeek.apply(this,arguments);try{tdyBuild()}catch(e){console.error(e)}};
+try{TOUR.forEach(function(t){if(t[0]==='#c0'){t[1]='Ta journée';t[2]='Ta Forme du jour avec les points à surveiller, puis le conseil du jour et le mot du coach juste en dessous.'}})}catch(e){}
