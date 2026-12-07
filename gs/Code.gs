@@ -67,7 +67,12 @@ var SAISIES_COLS = [
   ['cuisse', 'Cuisse (cm)', /cuisse/],
   ['mollet', 'Mollet (cm)', /mollet/],
   ['cou', 'Cou (cm)', /cou\b/],
-  ['eau', 'Eau (L)', /^eau/]
+  ['eau', 'Eau (L)', /^eau/],
+  ['ressenti', 'Ressenti (1-5)', /^ressenti/],
+  ['forme', 'Forme du jour', /^forme du jour/],
+  ['f_vfc', 'Forme · VFC (pts)', /^forme · vfc/],
+  ['f_som', 'Forme · sommeil (pts)', /^forme · sommeil/],
+  ['f_fcr', 'Forme · FC repos (pts)', /^forme · fc/]
 ];
 function saveSaisie(p) {
   var d = String(p.date || '').slice(0, 10);
@@ -436,6 +441,29 @@ function targetsBlock() {
   };
 }
 
+// Séances des 12 derniers jours, par groupe musculaire (pour la récupération des muscles)
+function mhistBlock() {
+  var m = rows('Musculation'), lim = Utilities.formatDate(new Date(Date.now() - 12 * 86400000), TZ, 'yyyy-MM-dd'), acc = {};
+  for (var r = 1; r < m.length; r++) {
+    var d = key(m[r][0]), g = String(m[r][2] || '').trim();
+    if (!d || d < lim || !g) { continue; }
+    var k = d + '|' + g, o = acc[k] || (acc[k] = { d: d, g: g, sets: 0, stim: 0, rirS: 0, rirN: 0 });
+    o.sets += num(m[r][4]) || 0; o.stim += num(m[r][9]) || 0;
+    var rir = num(m[r][7]); if (rir !== null) { o.rirS += rir; o.rirN++; }
+  }
+  return Object.keys(acc).map(function (k) { var o = acc[k]; return { d: o.d, g: o.g, sets: o.sets, stim: o.stim, rir: o.rirN ? Math.round(o.rirS / o.rirN * 10) / 10 : null }; });
+}
+
+// Ressenti du matin et Forme du jour notés (pour calibrer le score sur toi)
+function ressentisBlock() {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Saisies'); if (!sh || sh.getLastRow() < 2) { return []; }
+  var v = sh.getDataRange().getValues(), h = v[0].map(function (x) { return String(x).toLowerCase(); });
+  var cr = h.indexOf('ressenti (1-5)'), cf = h.indexOf('forme du jour'); if (cr < 0) { return []; }
+  var out = [];
+  for (var i = 1; i < v.length; i++) { var r = num(v[i][cr]); if (r !== null && r > 0) { out.push({ d: key(v[i][0]), r: r, f: cf >= 0 ? num(v[i][cf]) : null }); } }
+  return out.slice(-60);
+}
+
 // Les 7 derniers jours (glissants, aujourd'hui en dernier) pour la Forme du jour
 function rollBlock(days) {
   var now = new Date(), r = { keys: [], today: 6 }, champs = ['sleep', 'vfc', 'rhr', 'resp', 'tdev', 'kcal', 'kout'];
@@ -508,6 +536,8 @@ function getDashboardData() {
     sessions: sessionsBlock(days),
     reports: reportsBlock(days),
     roll: rollBlock(days),
+    mhist: mhistBlock(),
+    ressentis: ressentisBlock(),
     status: { form: s ? String(s.getRange('H6').getValue()) : '' }
   };
 }

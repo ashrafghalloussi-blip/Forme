@@ -1,11 +1,11 @@
 {
- "version": "2026-12-07a",
- "note": "Forme du jour 2.0 : VFC, sommeil de la semaine et FC repos (même calcul dans le widget)",
+ "version": "2026-12-07b",
+ "note": "Récupération des muscles + ressenti du matin",
  "fichiers": [
   {
    "nom": "Code",
    "chemin": "gs/Code.gs",
-   "sha256": "eb499b9b4952b8c7c36ee3fbfbd8f128e620ed96b981b562dc6b15f5c0caa89c",
+   "sha256": "98b23a98dd6f32b76b86a9829f5ce48e5927d2dd5e765bbe31f6455452b530c1",
    "contient": "getDashboardData",
    "autresNoms": [
     "Code-complet"

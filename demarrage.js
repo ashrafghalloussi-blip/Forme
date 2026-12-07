@@ -87,7 +87,7 @@ function resetSet(){CFG=null;D=null;try{localStorage.removeItem('forme_cfg');loc
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&TAB==='moi'){start3d();tmTick();tmSched()}if(!document.hidden&&live()&&!gs()&&Date.now()-LAST>5*60e3){load()}});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!gs()){navigator.serviceWorker.register('sw.js').catch(function(){})}
 calm();setTimeout(lqBuild,300);lqSensor();
-var FORME_V='7 déc. 2026 · Forme du jour 2.0';
+var FORME_V='7 déc. 2026 · Récup des muscles';
 /* ---------- Google Health (bracelet Fitbit lu directement) ---------- */
 var GHS=null;
 function ghUrl(){return CFG&&CFG.url?CFG.url+'?page=google&key='+encodeURIComponent(CFG.key):''}

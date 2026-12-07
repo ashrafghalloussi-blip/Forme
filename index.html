@@ -10,11 +10,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=20261207a">
+<link rel="stylesheet" href="style.css?v=20261207b">
 </head><body>
 <script>
 /* Signalement d'erreur : dit quel morceau de l'appli a un problème (le reste continue de marcher) */
-var FERR=[],FMOD={'base.js':'la base de l’appli','donnees.js':'l’onglet Données','moi.js':'l’onglet Moi','profil.js':'le profil et les trophées','seance.js':'les séances','objectifs.js':'les objectifs, le coach et la VO2 max','glow.js':'l’onglet Glow up','variantes.js':'les variantes d’exercices','mascotte.js':'la mascotte','cycle.js':'le suivi du cycle','sante.js':'les données du bracelet','accueil.js':'l’accueil','simple.js':'le mode simple et les fiches ⓘ','iphone.js':'la partie iPhone','demarrage.js':'le démarrage','style.css':'le design'};
+var FERR=[],FMOD={'base.js':'la base de l’appli','donnees.js':'l’onglet Données','moi.js':'l’onglet Moi','profil.js':'le profil et les trophées','seance.js':'les séances','objectifs.js':'les objectifs, le coach et la VO2 max','glow.js':'l’onglet Glow up','variantes.js':'les variantes d’exercices','mascotte.js':'la mascotte','cycle.js':'le suivi du cycle','sante.js':'les données du bracelet','accueil.js':'l’accueil','simple.js':'le mode simple et les fiches ⓘ','iphone.js':'la partie iPhone','muscles.js':'la récupération des muscles','demarrage.js':'le démarrage','style.css':'le design'};
 function ferrEsc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function ferrLog(where,msg){FERR.push({t:new Date().toISOString(),where:where,msg:String(msg)});ferrShow()}
 function ferrShow(){
@@ -53,19 +53,20 @@ window.addEventListener('error',function(e){
 <div id="subnav"><div class="g" id="sn"></div></div>
 <div id="toast" class="g"></div>
 <div id="ov" onclick="closeSh()"></div><div id="sh"></div>
-<script src="base.js?v=20261207a"></script>
-<script src="donnees.js?v=20261207a"></script>
-<script src="moi.js?v=20261207a"></script>
-<script src="profil.js?v=20261207a"></script>
-<script src="seance.js?v=20261207a"></script>
-<script src="objectifs.js?v=20261207a"></script>
-<script src="glow.js?v=20261207a"></script>
-<script src="variantes.js?v=20261207a"></script>
-<script src="mascotte.js?v=20261207a"></script>
-<script src="cycle.js?v=20261207a"></script>
-<script src="sante.js?v=20261207a"></script>
-<script src="accueil.js?v=20261207a"></script>
-<script src="simple.js?v=20261207a"></script>
-<script src="iphone.js?v=20261207a"></script>
-<script src="demarrage.js?v=20261207a"></script>
+<script src="base.js?v=20261207b"></script>
+<script src="donnees.js?v=20261207b"></script>
+<script src="moi.js?v=20261207b"></script>
+<script src="profil.js?v=20261207b"></script>
+<script src="seance.js?v=20261207b"></script>
+<script src="objectifs.js?v=20261207b"></script>
+<script src="glow.js?v=20261207b"></script>
+<script src="variantes.js?v=20261207b"></script>
+<script src="mascotte.js?v=20261207b"></script>
+<script src="cycle.js?v=20261207b"></script>
+<script src="sante.js?v=20261207b"></script>
+<script src="accueil.js?v=20261207b"></script>
+<script src="simple.js?v=20261207b"></script>
+<script src="iphone.js?v=20261207b"></script>
+<script src="muscles.js?v=20261207b"></script>
+<script src="demarrage.js?v=20261207b"></script>
 </body></html>
