@@ -38,12 +38,12 @@ function fmT(){return (D&&D.targets)||{}}
 function fmR(a,b,c){return[['s1',a[0],a[1]],['s2',b[0],b[1]],['s3',c[0],c[1]]]}
 var INFO={
  form:{re:/^Forme du jour/,t:'Forme du jour ⚡',h:'Comprendre ta note',
-  q:'Une note sur 100 qui dit si ton corps est prêt pour un gros effort aujourd’hui.',
-  s:['⌚ Ta montre','😴 Ta dernière nuit','❤️ Ta FC repos'],
-  c:function(){var S=D?formScore():{};return[['Sommeil','8 h ou plus = 100. Entre 7 et 8 h : de 85 à 100. Sous 7 h, tu perds 25 points par heure manquante.'],['FC repos','Comparée à ta moyenne'+(S.base?' ('+f(S.base)+' bpm)':'')+'. 2 battements en dessous ou plus = 100. Chaque battement au-dessus fait perdre 12 points.'],['Ta note','La moyenne des deux.']]},
-  r:fmR(['80 – 100','Prêt à pousser'],['60 – 79','Séance normale'],['0 – 59','Lève le pied']),
-  u:'À choisir l’intensité de ta séance : charges lourdes quand c’est vert, séance plus légère ou repos quand c’est rouge.',
-  ref:'Repère sommeil : 7 à 9 h par nuit pour les 18-25 ans (National Sleep Foundation). Une FC repos qui monte de plusieurs battements est un signe connu de fatigue. Ce n’est pas un avis médical.'},
+  q:'Une note sur 100 qui dit si ton corps a récupéré et s’il est prêt pour un gros effort aujourd’hui.',
+  s:['⌚ Ta montre','💓 Ta VFC','😴 Tes 7 dernières nuits','❤️ Ta FC repos'],
+  c:function(){var S=D?formScore():{};return[['VFC · 40 %','Ta variabilité cardiaque de la nuit comparée à ta moyenne'+(S.vb?' ('+f(S.vb)+' ms)':'')+'. À ta moyenne = 70 pts ; +10 % = 100 ; −5 % = 45 ; −10 % = 20.'],['Sommeil · 35 %','Ta dernière nuit (60 %) et la moyenne de tes 7 dernières nuits (40 %) : 9 h = 100, 8 h = 85, 7 h = 65, 6 h = 40. Moins 5 à 10 pts si tes nuits sont très inégales.'],['FC repos · 25 %','Comparée à ta moyenne'+(S.base?' ('+f(S.base)+' bpm)':'')+'. À ta moyenne = 70 pts ; chaque battement en dessous +8, au-dessus −10.'],['En plus','−10 si ta température de nuit est haute deux nuits de suite, −5 si ta respiration de nuit accélère, −5 après un gros déficit calorique la veille.']]},
+  r:fmR(['65 – 100','Prêt à pousser'],['30 – 64','Séance normale'],['0 – 29','Lève le pied']),
+  u:'À choisir l’intensité de ta séance : charges lourdes quand c’est vert, séance plus légère quand c’est orange, repos ou mobilité quand c’est rouge.',
+  ref:'Même logique que le score d’aptitude de Google (VFC, sommeil de la semaine, FC repos, mêmes paliers), avec en plus des signaux que Google ne compte pas. La VFC est le meilleur indicateur de récupération connu, mais elle se compare seulement à toi-même. Ce n’est pas un avis médical.'},
  alerts:{re:/à surveiller|dans les clous/,t:'Les points à surveiller 👀',
   q:'Forme compare ta semaine à tes cibles et te montre ce qui cloche en premier, puis ce qui va bien.',
   s:['📊 Toutes tes données de la semaine'],

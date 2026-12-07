@@ -1,11 +1,11 @@
 {
- "version": "2026-12-03a",
- "note": "Données pour tes widgets : pas du jour, dernière nuit, Forme du jour",
+ "version": "2026-12-07a",
+ "note": "Forme du jour 2.0 : VFC, sommeil de la semaine et FC repos (même calcul dans le widget)",
  "fichiers": [
   {
    "nom": "Code",
    "chemin": "gs/Code.gs",
-   "sha256": "3df4f131cb527a53a2e0b41a2a02f5bc42494d08c9688161393e4ca4d9d3d113",
+   "sha256": "eb499b9b4952b8c7c36ee3fbfbd8f128e620ed96b981b562dc6b15f5c0caa89c",
    "contient": "getDashboardData",
    "autresNoms": [
     "Code-complet"

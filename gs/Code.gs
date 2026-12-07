@@ -386,7 +386,7 @@ function weightsBlock(days) {
 }
 
 function aggBlock(days, test) {
-  var fields = ['sleep', 'rhr', 'weight', 'kcal', 'prot', 'carbs', 'fat', 'sodium', 'water', 'steps', 'fibres', 'potassium', 'magnesium', 'iron', 'zinc', 'kout', 'azm', 'vfc'];
+  var fields = ['sleep', 'rhr', 'weight', 'kcal', 'prot', 'carbs', 'fat', 'sodium', 'water', 'steps', 'fibres', 'potassium', 'magnesium', 'iron', 'zinc', 'kout', 'azm', 'vfc', 'resp'];
   var ks = Object.keys(days).sort(), o = { n: 0, sessions: 0, sets: 0, stim: 0, tonnage: 0 }, acc = {};
   for (var f = 0; f < fields.length; f++) { acc[fields[f]] = []; }
   for (var i = 0; i < ks.length; i++) {
@@ -436,6 +436,66 @@ function targetsBlock() {
   };
 }
 
+// Les 7 derniers jours (glissants, aujourd'hui en dernier) pour la Forme du jour
+function rollBlock(days) {
+  var now = new Date(), r = { keys: [], today: 6 }, champs = ['sleep', 'vfc', 'rhr', 'resp', 'tdev', 'kcal', 'kout'];
+  champs.forEach(function (c) { r[c] = []; });
+  for (var i = 6; i >= 0; i--) {
+    var k = Utilities.formatDate(new Date(now.getTime() - i * 86400000), TZ, 'yyyy-MM-dd'), o = days[k] || {};
+    r.keys.push(k);
+    champs.forEach(function (c) { r[c].push(o[c] === undefined ? null : o[c]); });
+  }
+  return r;
+}
+
+/* Forme du jour 2.0 — même calcul dans l'appli (base.js) et dans la feuille (Code.gs, widgets).
+   w = semaine (tableaux lun→dim), ya = moyennes de l'année (référence personnelle). */
+function formeCalcul(w, ya) {
+  ya = ya || {};
+  function nb(x) { return (x === null || x === undefined || x === '' || isNaN(x)) ? null : Number(x); }
+  function lastI(a) { if (!a) { return -1; } for (var i = a.length - 1; i >= 0; i--) { if (nb(a[i]) !== null) { return i; } } return -1; }
+  function moy(a) { var s = 0, n = 0; (a || []).forEach(function (v) { if (nb(v) !== null) { s += Number(v); n++; } }); return n ? s / n : null; }
+  function borne(x) { return Math.max(0, Math.min(100, x)); }
+  function lin(x, pts) { if (x <= pts[0][0]) { return pts[0][1]; } for (var i = 1; i < pts.length; i++) { if (x <= pts[i][0]) { var a = pts[i - 1], b = pts[i]; return a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0]); } } return pts[pts.length - 1][1]; }
+  var parts = [], adj = [];
+  // 1. VFC comparée à ta moyenne (40 %)
+  var iv = lastI(w.vfc), lv = iv >= 0 ? Number(w.vfc[iv]) : null, vb = nb(ya.vfc) || moy(w.vfc), vs = null;
+  if (lv !== null && vb) { var r = lv / vb; vs = borne(r >= 1 ? 70 + (r - 1) * 300 : 70 - (1 - r) * 500); parts.push({ k: 'vfc', poids: 40, score: vs, txt: 'VFC ' + Math.round(lv) + ' ms · ta moyenne ' + Math.round(vb) + ' ms (' + (r >= 1 ? '+' : '−') + Math.abs(Math.round((r - 1) * 100)) + ' %)' }); }
+  // 2. Sommeil : dernière nuit (60 %) + 7 dernières nuits (40 %), moins la régularité (35 %)
+  var COURBE = [[4, 0], [5, 20], [6, 40], [7, 65], [8, 85], [9, 100]];
+  var nuits = (w.sleep || []).filter(function (v) { return nb(v) !== null && v > 0 && v <= 12; }).map(Number);
+  var isl = lastI(w.sleep), ls = isl >= 0 ? Number(w.sleep[isl]) : null, ss = null;
+  if (ls !== null && ls <= 12) {
+    var s7 = nuits.slice(-7), m7 = moy(s7), sc = lin(ls, COURBE) * 0.6 + lin(m7, COURBE) * 0.4;
+    var et = 0; if (s7.length >= 3) { var mm = m7; et = Math.sqrt(s7.reduce(function (t, v) { return t + (v - mm) * (v - mm); }, 0) / s7.length); }
+    var pen = et > 2.5 ? 10 : et > 1.5 ? 5 : 0;
+    ss = borne(sc - pen);
+    var hm = function (h) { var m = Math.round(h * 60); return Math.floor(m / 60) + ' h ' + ('0' + (m % 60)).slice(-2); };
+    parts.push({ k: 'sommeil', poids: 35, score: ss, txt: 'Nuit ' + hm(ls) + ' · moyenne ' + hm(m7) + (pen ? ' · nuits très inégales (−' + pen + ')' : '') });
+  }
+  // 3. FC repos comparée à ta moyenne (25 %)
+  var ir = lastI(w.rhr), lr = ir >= 0 ? Number(w.rhr[ir]) : null, base = nb(ya.rhr) || moy(w.rhr), rs = null;
+  if (lr !== null && base) { var dd = lr - base; rs = borne(dd <= 0 ? 70 + (-dd) * 8 : 70 - dd * 10); parts.push({ k: 'fcr', poids: 25, score: rs, txt: 'FC repos ' + Math.round(lr) + ' bpm · ta moyenne ' + Math.round(base) + ' bpm' }); }
+  // Ce que Google ne voit pas : signaux d'alerte en plus
+  var td = (w.tdev || []).filter(function (v) { return nb(v) !== null; }).map(Number);
+  if (td.length >= 2 && td[td.length - 1] >= 0.5 && td[td.length - 2] >= 0.5) { adj.push([-10, 'Température de nuit au-dessus de ta base deux nuits de suite']); }
+  var irp = lastI(w.resp);
+  if (irp > 0) { var avant = moy((w.resp || []).slice(0, irp)); if (avant && Number(w.resp[irp]) - avant >= 1.5) { adj.push([-5, 'Respiration de nuit plus rapide que d’habitude']); } }
+  var t = (w.today === undefined || w.today === null) ? 6 : w.today, hier = t - 1;
+  if (hier >= 0 && w.kcal && w.kout && nb(w.kcal[hier]) !== null && nb(w.kout[hier]) !== null && w.kout[hier] - w.kcal[hier] > 1000) { adj.push([-5, 'Gros déficit calorique hier (plus de 1 000 kcal)']); }
+  var v = null;
+  if (parts.length && (vs !== null || ss !== null)) {
+    var tp = 0, ts = 0; parts.forEach(function (p) { tp += p.poids; ts += p.score * p.poids; });
+    var malus = Math.max(-20, adj.reduce(function (s, a) { return s + a[0]; }, 0));
+    v = Math.round(borne(ts / tp + malus));
+  }
+  return {
+    v: v, parts: parts, adj: adj, ls: ls, lr: lr, base: base, lv: lv, vb: vb, ss: ss, rs: rs, vs: vs,
+    c: v === null ? 'nt' : v >= 65 ? 'ok' : v >= 30 ? 'nt' : 'ko',
+    t: v === null ? 'Pas assez de données' : v >= 65 ? 'Prêt à pousser' : v >= 30 ? 'Séance normale' : 'Lève le pied'
+  };
+}
+
 function getDashboardData() {
   var days = buildDays();
   var s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Synthèse');
@@ -447,6 +507,7 @@ function getDashboardData() {
     force: forceBlock(),
     sessions: sessionsBlock(days),
     reports: reportsBlock(days),
+    roll: rollBlock(days),
     status: { form: s ? String(s.getRange('H6').getValue()) : '' }
   };
 }
@@ -490,12 +551,9 @@ function widgetJour(d) {
   // dernière nuit
   var iN = -1; for (var i = w.sleep.length - 1; i >= 0; i--) { if (w.sleep[i] !== null && w.sleep[i] !== undefined) { iN = i; break; } }
   var som = iN >= 0 ? w.sleep[iN] : null, deep = iN >= 0 && w.deep ? w.deep[iN] : null, cible = tg.sleep || 7;
-  // Forme du jour (sommeil + FC repos comparée à ta moyenne de l'année)
-  var lr = last(w.rhr), base = (d.reports && d.reports.yearAgg && d.reports.yearAgg.rhr) || avg(w.rhr), sc = [];
-  if (som !== null && som <= 12) { sc.push(som >= 8 ? 100 : som >= 7 ? 85 + (som - 7) * 15 : Math.max(0, 85 - (7 - som) * 25)); }
-  if (lr !== null && base) { var dd = lr - base; sc.push(dd <= -2 ? 100 : dd <= 0 ? 90 + (-dd) * 5 : Math.max(0, 90 - dd * 12)); }
-  var fv = sc.length ? Math.round(avg(sc)) : null;
-  var fc = fv === null ? '#8E939C' : fv >= 80 ? '#7FCFA3' : fv >= 60 ? '#F2B65A' : '#FF7A7A';
+  // Forme du jour 2.0 (même calcul que l'appli)
+  var F = formeCalcul(d.roll || w, (d.reports && d.reports.yearAgg) || {}), fv = F.v;
+  var fc = fv === null ? '#8E939C' : fv >= 65 ? '#7FCFA3' : fv >= 30 ? '#F2B65A' : '#FF7A7A';
   return {
     pas_jour: sep(pas), pas_n: pas, pas_obj: 'sur ' + sep(obj), pas_pct: pct,
     pas_coul: pct >= 100 ? '#7FCFA3' : '#5B8CFF',
@@ -503,7 +561,7 @@ function widgetJour(d) {
     som_pct: som === null ? 0 : Math.max(0, Math.min(100, Math.round(som / cible * 100))),
     som_coul: som === null ? '#8E939C' : som >= cible ? '#7FCFA3' : som >= cible - 1 ? '#F2B65A' : '#FF7A7A',
     forme_note: fv === null ? '—' : String(fv), forme_pct: fv === null ? 0 : fv,
-    forme_txt: fv === null ? 'Pas assez de données' : fv >= 80 ? 'Prêt à pousser' : fv >= 60 ? 'Séance normale' : 'Lève le pied',
+    forme_txt: F.t,
     forme_coul: fc,
     maj: Utilities.formatDate(new Date(), TZ, 'HH:mm'),
     lien_pas: site + '#voir=pas', lien_sommeil: site + '#voir=sommeil', lien_forme: site + '#voir=forme'
