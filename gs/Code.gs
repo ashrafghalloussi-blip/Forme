@@ -441,9 +441,9 @@ function targetsBlock() {
   };
 }
 
-// Séances des 12 derniers jours, par groupe musculaire (pour la récupération des muscles)
+// Séances des 14 derniers jours, par groupe musculaire (pour la récupération des muscles)
 function mhistBlock() {
-  var m = rows('Musculation'), lim = Utilities.formatDate(new Date(Date.now() - 12 * 86400000), TZ, 'yyyy-MM-dd'), acc = {};
+  var m = rows('Musculation'), lim = Utilities.formatDate(new Date(Date.now() - 14 * 86400000), TZ, 'yyyy-MM-dd'), acc = {};
   for (var r = 1; r < m.length; r++) {
     var d = key(m[r][0]), g = String(m[r][2] || '').trim();
     if (!d || d < lim || !g) { continue; }

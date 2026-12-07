@@ -1,11 +1,11 @@
 {
- "version": "2026-12-07b",
- "note": "Récupération des muscles + ressenti du matin",
+ "version": "2026-12-07c",
+ "note": "Récupération des muscles (14 jours) + ressenti du matin",
  "fichiers": [
   {
    "nom": "Code",
    "chemin": "gs/Code.gs",
-   "sha256": "98b23a98dd6f32b76b86a9829f5ce48e5927d2dd5e765bbe31f6455452b530c1",
+   "sha256": "3900ab3a4b34ff3faad38bf0d46f1bcaaffc0093b0a984c99264a6ce3aa375aa",
    "contient": "getDashboardData",
    "autresNoms": [
     "Code-complet"

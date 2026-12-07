@@ -3,8 +3,17 @@
 '.mrc{margin:4px 0 16px}.mrc .lab{margin-bottom:4px}.mrs{font-size:13.5px;line-height:1.5;margin:6px 0 12px;color:var(--t)}.mrs b{font-weight:600}'+
 '.mrl{display:flex;flex-direction:column;gap:11px}.mrr{display:grid;grid-template-columns:96px 1fr 52px;align-items:center;gap:10px}'+
 '.mrr .n{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrr .p{font-size:14px;font-weight:700;text-align:right;white-space:nowrap}'+
-'.mrr .b{height:8px;border-radius:8px;background:rgba(var(--fgr),.08);overflow:hidden}.mrr .b i{display:block;height:100%;border-radius:8px;transition:width .8s var(--ease)}'+
+'.mrr .mrb{height:8px;border-radius:8px;background:rgba(var(--fgr),.08);overflow:hidden}.mrr .mrb i{display:block;height:100%;border-radius:8px;transition:width .8s var(--ease)}'+
 '.mrr .s{grid-column:1/4;margin-top:-6px;font-size:11.5px;color:var(--m)}'+
+'.fbento{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 14px}.fbento>.g{margin:0!important;border-radius:24px}'+
+'.fbn{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:14px 14px 13px;text-align:left;min-height:150px}.fbn .ic{width:40px;height:40px;border-radius:13px;background:var(--t);color:var(--bg);font-size:24px;font-weight:300;display:grid;place-items:center}.fbn b{font-size:16px;line-height:1.15;margin-top:10px}.fbn .note{margin:3px 0 0;font-size:12px;line-height:1.3}'+
+'.fbt{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 10px 12px;min-height:150px}.fbm{display:flex;gap:2px;background:rgba(var(--fgr),.06);border-radius:99px;padding:2px}.fbm button{border:0;background:none;color:var(--m);font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:99px}.fbm button.on{background:rgba(var(--fgr),.14);color:var(--t)}'+
+'.fbv{font-size:30px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1;margin:8px 0 6px}.fbv small{font-size:15px;color:var(--m);font-weight:600}'+
+'.fbc{display:flex;align-items:center;gap:10px}.fbc button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(var(--fgr),.07);color:var(--t);font-size:12px;font-weight:700;display:grid;place-items:center;padding:0}.fbc button:disabled{opacity:.35}.fbc svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'+
+'.fbc .go{width:50px;height:50px;position:relative;background:none}.fbc .go .fbring{position:absolute;inset:0;width:50px;height:50px}.fbc .go i{position:absolute;inset:7px;border-radius:50%;background:var(--t);color:var(--bg);display:grid;place-items:center}.fbc .go i svg{width:18px;height:18px;stroke:currentColor}.fbc .go.run i{background:rgba(var(--fgr),.14);color:var(--t)}'+
+'.fbr{grid-column:1/3;padding:15px 14px 14px;text-align:left}.fbh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.fbh .lab{margin:0}.mrchip{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:99px;color:var(--ok);background:rgba(127,207,163,.1);white-space:nowrap}.mrchip.ko{color:#F2B65A;background:rgba(242,182,90,.12)}.mrno{margin:-4px 0 12px;font-size:12.5px;line-height:1.4}'+
+'.mrg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 6px}.mrx{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}.mrring{position:relative;width:46px;height:46px}.mrring svg{width:46px;height:46px}.mrring b{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:700}'+
+'.mrx .n{font-size:12.5px;font-weight:600;margin-top:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrx .s{font-size:10.5px;color:var(--m);margin-top:1px;white-space:nowrap}'+
 '.rsc{margin:4px 0 14px;padding:16px}.rsc .q{font-weight:600;font-size:15.5px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}.rsc .q button{background:none;border:0;color:var(--m);font-size:13px}'+
 '.rsb{display:flex;gap:6px}.rsb button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px 9px;border-radius:16px;border:0;background:rgba(var(--fgr),.06);color:var(--t);font-size:11px}'+
 '.rsb button span{font-size:24px;line-height:1}.rsb button:active{transform:scale(.95);background:rgba(var(--acr),.25)}.rsc .ok{font-size:14px;line-height:1.5}';
@@ -23,21 +32,51 @@ function mrJour(h){if(h==null){return 'plus tard'}if(h<=3){return 'dans quelques
   var dj=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(auj.getFullYear(),auj.getMonth(),auj.getDate()))/864e5),m=d.getHours()<12?'matin':d.getHours()<18?'après-midi':'soir';
   return dj===0?'ce '+(m==='matin'?'matin':m==='soir'?'soir':'après-midi'):dj===1?'demain '+m:j[d.getDay()]+' '+m}
 function mrDepuis(d){var p=d.split('-'),a=new Date(+p[0],+p[1]-1,+p[2]),n=new Date(),j=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-a)/864e5);return j===0?'aujourd’hui':j===1?'hier':'il y a '+j+' j'}
-function mrGroupes(){var g=(D&&D.week&&D.week.muscles||[]).map(function(m){return m.n});(D&&D.mhist||[]).forEach(function(s){if(g.indexOf(s.g)<0){g.push(s.g)}});return g}
+function mrGroupes(){var g=(D&&D.week&&D.week.muscles||[]).map(function(m){return m.n});(D&&D.mhist||[]).forEach(function(s){if(g.indexOf(s.g)<0){g.push(s.g)}});return g.filter(function(x){return x&&x!=='Cardio'})}
+function mrCalc(){var hist=D.mhist||[],S=typeof formScore==='function'?formScore():{},ralenti=S.v!=null&&S.v<30;
+  var L=mrGroupes().map(function(g){var e=mrEtat(g,hist,ralenti);e.g=g;if(e.p<90){e.h=mrQuand(g,hist,ralenti)}return e});
+  L.sort(function(a,b){return a.p-b.p||(b.der?1:0)-(a.der?1:0)});return{L:L,ralenti:ralenti}}
+function mrCoul(p){return p>=90?'var(--ok)':p>=70?'#F2B65A':'var(--ko)'}
+function mrCourt(h){var t=mrJour(h);return t.replace('demain ','dem. ').replace('après-midi','aprèm').replace(/^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)/,function(j){return j.slice(0,3)+'.'})}
+function mrRing(p){var C=2*Math.PI*19;return '<svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="rgba(var(--fgr),.09)" stroke-width="4"/><circle cx="23" cy="23" r="19" fill="none" stroke="'+mrCoul(p)+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+C*(1-p/100)+'" transform="rotate(-90 23 23)"/></svg><b style="color:'+mrCoul(p)+'">'+p+'</b>'}
 function mrCarte(){
-  if(!D||!D.week){return ''}var hist=D.mhist||[],S=typeof formScore==='function'?formScore():{},ralenti=S.v!=null&&S.v<30,G=mrGroupes();if(!G.length){return ''}
-  var L=G.map(function(g){var e=mrEtat(g,hist,ralenti);e.g=g;if(e.p<90){e.h=mrQuand(g,hist,ralenti)}return e});
-  var prets=L.filter(function(e){return e.p>=90&&e.der}).map(function(e){return e.g}),attente=L.filter(function(e){return e.p<70}).sort(function(a,b){return a.p-b.p});
-  var jamais=L.filter(function(e){return !e.der}).map(function(e){return e.g});
-  var resume=attente.length?'<b>À laisser reposer :</b> '+attente.map(function(e){return e.g.toLowerCase()+' ('+e.p+' %, prêt '+mrJour(e.h)+')'}).join(', ')+'.':'<b>Tout est récupéré</b> : choisis ta séance librement.';
-  if(prets.length||jamais.length){resume+='<br><b>Prêts à fond :</b> '+prets.concat(jamais).map(function(x){return x.toLowerCase()}).join(', ')+'.'}
-  if(ralenti){resume+='<br><span style="color:var(--m)">Ta Forme du jour est basse : la récupération est comptée 20 % plus lente.</span>'}
-  return '<div class="g mrc" id="mrc" style="padding:16px"><div class="lab">Récupération des muscles 💪</div><div class="mrs">'+resume+'</div><div class="mrl">'+L.slice().sort(function(a,b){return a.p-b.p}).map(function(e){
-    var c=e.p>=90?'var(--ok)':e.p>=70?'#F2B65A':'var(--ko)';
-    return '<div class="mrr"><span class="n">'+esc(e.g)+'</span><div class="b"><i style="width:'+e.p+'%;background:'+c+'"></i></div><span class="p" style="color:'+c+'">'+e.p+' %</span><div class="s">'+(e.der?mrDepuis(e.der.d)+' · '+(e.der.stim||e.der.sets)+' série'+((e.der.stim||e.der.sets)>1?'s':'')+(e.der.rir!=null?' · RIR '+String(e.der.rir).replace('.',','):'')+(e.p<90?' · prêt '+mrJour(e.h):''):'pas travaillé ces 12 derniers jours')+'</div></div>'}).join('')+'</div></div>'}
-var _mrForce=renderForce;renderForce=function(){_mrForce.apply(this,arguments);try{var v=document.getElementById('v-force');if(!v||!D){return}var old=document.getElementById('mrc');if(old){old.remove()}
-  var h=mrCarte();if(!h){return}var a=v.querySelector('.tmd')||v.querySelector('.newses');if(a){a.insertAdjacentHTML('afterend',h)}else{v.insertAdjacentHTML('afterbegin',h)}
-  if(typeof fmDots==='function'){fmDots(document.getElementById('mrc'))}}catch(e){}};
+  if(!D||!D.week){return ''}var R=mrCalc(),L=R.L;if(!L.length){return ''}
+  var att=L.filter(function(e){return e.p<90}).length,sansH=!D.mhist;
+  var chip=sansH?'':att?'<span class="mrchip ko">'+att+' au repos</span>':'<span class="mrchip">Tout est prêt</span>';
+  return '<div class="g tap fbr" id="mrc" onclick="if(!event.target.closest(\'.ib\')){mrDetail()}"><div class="fbh"><div class="lab">Récupération des muscles</div>'+chip+'</div>'+
+    (sansH?'<div class="note mrno">Appuie sur « Mettre à jour » dans Réglages → Feuille Google pour relier tes séances.</div>':'')+
+    '<div class="mrg">'+L.map(function(e){var sub=e.p<90?'prêt '+mrCourt(e.h):e.der?mrDepuis(e.der.d):'pas récent';
+      return '<div class="mrx"><div class="mrring">'+mrRing(e.p)+'</div><span class="n">'+esc(e.g)+'</span><span class="s"'+(e.p<90?' style="color:'+mrCoul(e.p)+'"':'')+'>'+sub+'</span></div>'}).join('')+'</div>'+
+    (R.ralenti?'<div class="note" style="margin:10px 0 0;font-size:12px">Forme du jour basse : récup comptée 20 % plus lente.</div>':'')+'</div>'}
+function mrDetail(){var R=mrCalc();
+  openSh('<div class="sh-h"><div class="lab" style="font-size:15px">Récupération des muscles 💪</div><button class="gb" onclick="closeSh()" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
+   '<div class="note" style="margin:0 0 16px;line-height:1.5">Du moins prêt au plus prêt, d’après tes séances des 14 derniers jours.</div><div class="mrl">'+R.L.map(function(e){var c=mrCoul(e.p);
+    return '<div class="mrr"><span class="n">'+esc(e.g)+'</span><div class="mrb"><i style="width:'+e.p+'%;background:'+c+'"></i></div><span class="p" style="color:'+c+'">'+e.p+' %</span><div class="s">'+(e.der?mrDepuis(e.der.d)+' · '+(e.der.stim||e.der.sets)+' série'+((e.der.stim||e.der.sets)>1?'s':'')+(e.der.rir!=null?' · RIR '+String(e.der.rir).replace('.',','):'')+(e.p<90?' · prêt '+mrJour(e.h):''):'pas travaillé ces 14 derniers jours')+'</div></div>'}).join('')+'</div>'+
+   '<button class="g pill" style="display:block;margin:20px auto 0;padding:12px 20px" onclick="fmInfo(\'reco\')">Comment c’est calculé ⓘ</button>')}
+
+/* ---------- Chrono compact ---------- */
+var PLAY='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.2"/></svg>';
+function tmMini(){var el=document.getElementById('tmmini');if(!el){return}var rest=TM.mode==='rest',C=2*Math.PI*58;
+  var left=rest?(TM.run?TM.end-Date.now():(TM.acc>0?TM.acc:TM.rest*1000)):0,p=rest?Math.max(0,Math.min(1,left/(TM.rest*1000))):(TM.run?1:0);
+  var ring='<svg class="fbring" viewBox="0 0 140 140"><circle cx="70" cy="70" r="58" fill="none" stroke="rgba(var(--fgr),.1)" stroke-width="9"/><circle class="'+(rest?'tmrg':'')+'" cx="70" cy="70" r="58" fill="none" stroke="'+(rest&&TM.run&&left<10000?KO:OK)+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+C*(1-p)+'" transform="rotate(-90 70 70)"/></svg>';
+  el.innerHTML='<div class="fbm"><button class="'+(rest?'':'on')+'" onclick="tmMode(\'chrono\')">Chrono</button><button class="'+(rest?'on':'')+'" onclick="tmMode(\'rest\')">Repos</button></div>'+
+   '<div class="fbv tmv"'+(rest&&!TM.run?' onclick="tmCycle()"':'')+'>'+(rest?fmtT(left+(TM.run?999:0)):fmtT(tmElapsed(),1))+'</div>'+
+   '<div class="fbc">'+(rest?'<button onclick="tmRest(TM.rest-15)" aria-label="moins 15 s">−15</button>':'<button onclick="tmReset()" aria-label="Remettre à zéro"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>')+
+   '<button class="go'+(TM.run?' run':'')+'" onclick="tmToggle()" aria-label="'+(TM.run?'Pause':'Lancer')+'">'+ring+'<i>'+(TM.run?PAUSE:PLAY)+'</i></button>'+
+   (rest?'<button onclick="tmRest(TM.rest+15)" aria-label="plus 15 s">+15</button>':'<button onclick="tmLap()" aria-label="Tour"'+(TM.run?'':' disabled')+'><svg viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg></button>')+'</div>'}
+function tmCycle(){var P=[60,90,120,180],i=P.indexOf(TM.rest);tmRest(P[(i+1)%P.length])}
+var _mrRT=renderTimer;renderTimer=function(){_mrRT.apply(this,arguments);tmMini()};
+/* la pastille flottante ne s'affiche pas quand le chrono compact est à l'écran */
+var _mrSum=tmSum;tmSum=function(){var m=document.getElementById('tmmini'),vis=m&&m.offsetParent!==null&&m.closest('.view.on,#v-force.on');
+  if(vis&&TM.run){var pl=document.getElementById('tmpill');if(pl){pl.remove()}[].forEach.call(document.querySelectorAll('.tmsum'),function(s){s.textContent=''});return}_mrSum.apply(this,arguments)};
+
+/* ---------- Le haut de l'onglet : Nouvelle séance + Chrono, puis Récupération ---------- */
+var _mrForce=renderForce;renderForce=function(){_mrForce.apply(this,arguments);try{var v=document.getElementById('v-force');if(!v){return}
+  var nb=v.querySelector('.newses'),td=v.querySelector('.tmd');if(!nb){return}var sub=(nb.querySelector('.note')||{}).textContent||'';
+  if(td){td.remove()}var old=document.getElementById('fbento');if(old){old.remove()}
+  var h='<div class="fbento" id="fbento"><button class="g tap fbn" onclick="openSeance()"><span class="ic">＋</span><b>Nouvelle<br>séance</b><span class="note">'+(/attente/.test(sub)?sub:'Note tes exercices')+'</span></button><div class="g fbt" id="tmmini"></div>'+(D?mrCarte():'')+'</div>';
+  nb.insertAdjacentHTML('beforebegin',h);nb.remove();tmMini();tmTick();
+  if(typeof fmDots==='function'){fmDots(document.getElementById('mrc'))}}catch(e){console.error(e)}};
 
 if(typeof INFO!=='undefined'){INFO.reco={re:/^Récupération des muscles/,t:'Récupération des muscles 💪',h:'Comment c’est calculé',
   q:'Pour chaque groupe musculaire, le pourcentage de récupération après tes dernières séances. À 100 %, le muscle est prêt à être retravaillé à fond.',
