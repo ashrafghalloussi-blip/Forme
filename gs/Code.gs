@@ -486,9 +486,10 @@ function formeCalcul(w, ya) {
   function borne(x) { return Math.max(0, Math.min(100, x)); }
   function lin(x, pts) { if (x <= pts[0][0]) { return pts[0][1]; } for (var i = 1; i < pts.length; i++) { if (x <= pts[i][0]) { var a = pts[i - 1], b = pts[i]; return a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0]); } } return pts[pts.length - 1][1]; }
   var parts = [], adj = [];
-  // 1. VFC comparée à ta moyenne (40 %)
+  // 1. VFC : moyenne des 7 derniers jours comparée à ta moyenne de fond (40 %) — une seule nuit bouge trop pour décider
   var iv = lastI(w.vfc), lv = iv >= 0 ? Number(w.vfc[iv]) : null, vb = nb(ya.vfc) || moy(w.vfc), vs = null;
-  if (lv !== null && vb) { var r = lv / vb; vs = borne(r >= 1 ? 70 + (r - 1) * 300 : 70 - (1 - r) * 500); parts.push({ k: 'vfc', poids: 40, score: vs, txt: 'VFC ' + Math.round(lv) + ' ms · ta moyenne ' + Math.round(vb) + ' ms (' + (r >= 1 ? '+' : '−') + Math.abs(Math.round((r - 1) * 100)) + ' %)' }); }
+  var v7l = (w.vfc || []).filter(function (x) { return nb(x) !== null; }).slice(-7), v7 = v7l.length ? moy(v7l) : null;
+  if (v7 !== null && vb) { var r = v7 / vb; vs = borne(r >= 1 ? 70 + (r - 1) * 300 : 70 - (1 - r) * 500); parts.push({ k: 'vfc', poids: 40, score: vs, txt: 'VFC sur 7 j ' + Math.round(v7) + ' ms (nuit ' + Math.round(lv) + ') · ta moyenne ' + Math.round(vb) + ' ms (' + (r >= 1 ? '+' : '−') + Math.abs(Math.round((r - 1) * 100)) + ' %)' }); }
   // 2. Sommeil : dernière nuit (60 %) + 7 dernières nuits (40 %), moins la régularité (35 %)
   var COURBE = [[4, 0], [5, 20], [6, 40], [7, 65], [8, 85], [9, 100]];
   var nuits = (w.sleep || []).filter(function (v) { return nb(v) !== null && v > 0 && v <= 12; }).map(Number);
@@ -518,7 +519,7 @@ function formeCalcul(w, ya) {
     v = Math.round(borne(ts / tp + malus));
   }
   return {
-    v: v, parts: parts, adj: adj, ls: ls, lr: lr, base: base, lv: lv, vb: vb, ss: ss, rs: rs, vs: vs,
+    v: v, parts: parts, adj: adj, ls: ls, lr: lr, base: base, lv: lv, v7: v7, vb: vb, ss: ss, rs: rs, vs: vs,
     c: v === null ? 'nt' : v >= 65 ? 'ok' : v >= 30 ? 'nt' : 'ko',
     t: v === null ? 'Pas assez de données' : v >= 65 ? 'Prêt à pousser' : v >= 30 ? 'Séance normale' : 'Lève le pied'
   };

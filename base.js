@@ -168,9 +168,10 @@ function formeCalcul(w, ya) {
   function borne(x) { return Math.max(0, Math.min(100, x)); }
   function lin(x, pts) { if (x <= pts[0][0]) { return pts[0][1]; } for (var i = 1; i < pts.length; i++) { if (x <= pts[i][0]) { var a = pts[i - 1], b = pts[i]; return a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0]); } } return pts[pts.length - 1][1]; }
   var parts = [], adj = [];
-  // 1. VFC comparée à ta moyenne (40 %)
+  // 1. VFC : moyenne des 7 derniers jours comparée à ta moyenne de fond (40 %) — une seule nuit bouge trop pour décider
   var iv = lastI(w.vfc), lv = iv >= 0 ? Number(w.vfc[iv]) : null, vb = nb(ya.vfc) || moy(w.vfc), vs = null;
-  if (lv !== null && vb) { var r = lv / vb; vs = borne(r >= 1 ? 70 + (r - 1) * 300 : 70 - (1 - r) * 500); parts.push({ k: 'vfc', poids: 40, score: vs, txt: 'VFC ' + Math.round(lv) + ' ms · ta moyenne ' + Math.round(vb) + ' ms (' + (r >= 1 ? '+' : '−') + Math.abs(Math.round((r - 1) * 100)) + ' %)' }); }
+  var v7l = (w.vfc || []).filter(function (x) { return nb(x) !== null; }).slice(-7), v7 = v7l.length ? moy(v7l) : null;
+  if (v7 !== null && vb) { var r = v7 / vb; vs = borne(r >= 1 ? 70 + (r - 1) * 300 : 70 - (1 - r) * 500); parts.push({ k: 'vfc', poids: 40, score: vs, txt: 'VFC sur 7 j ' + Math.round(v7) + ' ms (nuit ' + Math.round(lv) + ') · ta moyenne ' + Math.round(vb) + ' ms (' + (r >= 1 ? '+' : '−') + Math.abs(Math.round((r - 1) * 100)) + ' %)' }); }
   // 2. Sommeil : dernière nuit (60 %) + 7 dernières nuits (40 %), moins la régularité (35 %)
   var COURBE = [[4, 0], [5, 20], [6, 40], [7, 65], [8, 85], [9, 100]];
   var nuits = (w.sleep || []).filter(function (v) { return nb(v) !== null && v > 0 && v <= 12; }).map(Number);
@@ -200,7 +201,7 @@ function formeCalcul(w, ya) {
     v = Math.round(borne(ts / tp + malus));
   }
   return {
-    v: v, parts: parts, adj: adj, ls: ls, lr: lr, base: base, lv: lv, vb: vb, ss: ss, rs: rs, vs: vs,
+    v: v, parts: parts, adj: adj, ls: ls, lr: lr, base: base, lv: lv, v7: v7, vb: vb, ss: ss, rs: rs, vs: vs,
     c: v === null ? 'nt' : v >= 65 ? 'ok' : v >= 30 ? 'nt' : 'ko',
     t: v === null ? 'Pas assez de données' : v >= 65 ? 'Prêt à pousser' : v >= 30 ? 'Séance normale' : 'Lève le pied'
   };
@@ -251,7 +252,7 @@ function renderWeek(){
   DT={
     form:['Forme du jour',S.v==null?'—':S.v+'<small>/ 100</small>',S.t,
       '<div style="margin-bottom:12px">'+badge(S.c,S.t)+'</div>'+fmParts(S)+
-      '<div class="note" style="margin-top:14px;line-height:1.5">Ta variabilité cardiaque compte pour 40 %, ton sommeil (dernière nuit et 7 dernières nuits) pour 35 %, ta FC repos pour 25 %, toujours comparées à <b>tes</b> moyennes. Forme retire en plus des points quand ta montre voit un signe de rhume ou de fatigue que les autres applis ignorent. C’est un repère pour doser ta séance, pas un avis médical.</div>'],
+      '<div class="note" style="margin-top:14px;line-height:1.5">Ta variabilité cardiaque (moyenne des 7 dernières nuits) compte pour 40 %, ton sommeil (dernière nuit et 7 dernières nuits) pour 35 %, ta FC repos pour 25 %, toujours comparées à <b>tes</b> moyennes. Forme retire en plus des points quand ta montre voit un signe de rhume ou de fatigue que les autres applis ignorent. C’est un repère pour doser ta séance, pas un avis médical.</div>'],
     sleep:['Sommeil 😴',hm(sl),'moyenne par nuit · minimum conseillé '+f(t.sleep)+' h',
       stackBars(w.sleep.map(function(v,i){return v==null?null:{t:v,d:w.deep[i]||0,r:w.rem[i]||0}}),[{l:'Profond',c:FG(),get:function(d){return d.d}},{l:'REM',c:'var(--ac)',get:function(d){return d.r}},{l:'Léger',c:shade(.28),get:function(d){return d.t-d.d-d.r}}])+
       '<div class="dw" style="margin:18px 0 8px">'+donut(SLP,sl==null?'—':f(sl,1)+' h','par nuit')+legend(SLP,'%')+'</div>'+rows([['Sommeil profond (moy.)',hm(dp)],['Sommeil REM (moy.)',hm(rm)],['Sommeil léger (moy.)',hm(sl==null?null:sl-dp-rm)]])+'<div class="note" style="margin-top:14px;line-height:1.5">Chaque jour montre la nuit qui s’est terminée ce matin-là : jeudi = nuit de mercredi à jeudi.</div>'],
@@ -270,7 +271,7 @@ function renderWeek(){
   /* anneau du score */
   var R=50,C=2*Math.PI*R,pv=S.v==null?0:S.v/100,hc=ringCol(S.c),hid='hg'+(GID++);
   var hero='<div class="g tap hero-c" onclick="openW(\'form\')" style="margin-top:6px"><div class="lab">Forme du jour ⚡</div><div class="hero"><div class="hr"><svg viewBox="0 0 120 120"><defs><linearGradient id="'+hid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+hc+'"/><stop offset="1" stop-color="'+hc+'" stop-opacity=".45"/></linearGradient></defs><circle cx="60" cy="60" r="'+R+'" fill="none" class="rt"/><circle cx="60" cy="60" r="'+R+'" fill="none" class="rf" stroke="url(#'+hid+')" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+C*(1-pv)+'" style="--c:'+C+'"/></svg><b>'+(S.v==null?'—':S.v)+'</b></div>'+
-    '<div style="min-width:0">'+badge(S.c,S.t)+'<div class="note" style="margin-top:10px;line-height:1.5"><span class="nw">'+lastNight()+'</span> · <span class="nw">'+hm(S.ls)+'</span><br>'+(S.lv!=null?'VFC '+f(S.lv)+' ms'+(S.vb?' · réf. '+f(S.vb)+' ms':''):'FC repos '+u(S.lr,0,'bpm')+(S.base?' · réf. '+f(S.base)+' bpm':''))+(S.adj&&S.adj.length?'<br>⚠️ '+S.adj[0][1]:'')+'</div></div></div></div>';
+    '<div style="min-width:0">'+badge(S.c,S.t)+'<div class="note" style="margin-top:10px;line-height:1.5"><span class="nw">'+lastNight()+'</span> · <span class="nw">'+hm(S.ls)+'</span><br>'+(S.lv!=null?'VFC '+(S.v7!=null?'7 j '+f(S.v7):f(S.lv))+' ms'+(S.vb?' · réf. '+f(S.vb)+' ms':''):'FC repos '+u(S.lr,0,'bpm')+(S.base?' · réf. '+f(S.base)+' bpm':''))+(S.adj&&S.adj.length?'<br>⚠️ '+S.adj[0][1]:'')+'</div></div></div></div>';
 
   var alh=ko.slice(0,3).concat(okk.slice(0,ko.length?1:2));
   var al=alh.length?'<div class="g" style="margin-top:12px;padding:12px 18px"><div class="lab" style="margin-bottom:2px">'+(ko.length?'👀 '+ko.length+' point'+(ko.length>1?'s':'')+' à surveiller':'✨ Tout est dans les clous')+'</div>'+alh.map(function(x){return '<div class="al '+(x[0]==='ok'?'tok':'tko')+'"><i></i><span style="color:var(--t)">'+x[1]+'</span></div>'}).join('')+'</div>':'';

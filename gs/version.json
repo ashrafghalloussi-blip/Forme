@@ -1,11 +1,11 @@
 {
- "version": "2026-12-07c",
- "note": "Récupération des muscles (14 jours) + ressenti du matin",
+ "version": "2026-12-10a",
+ "note": "Forme du jour : VFC sur 7 jours",
  "fichiers": [
   {
    "nom": "Code",
    "chemin": "gs/Code.gs",
-   "sha256": "3900ab3a4b34ff3faad38bf0d46f1bcaaffc0093b0a984c99264a6ce3aa375aa",
+   "sha256": "7a535c32a55e1375658784a7cb260752519e944f7d69af2342e78c73649d571b",
    "contient": "getDashboardData",
    "autresNoms": [
     "Code-complet"
