@@ -1,6 +1,6 @@
 {
- "version": "2026-12-10a",
- "note": "Forme du jour : VFC sur 7 jours",
+ "version": "2026-12-13a",
+ "note": "Sommeil lu directement depuis Google Health (à jour toutes les heures)",
  "fichiers": [
   {
    "nom": "Code",
@@ -14,7 +14,7 @@
   {
    "nom": "GoogleHealth",
    "chemin": "gs/GoogleHealth.gs",
-   "sha256": "8ae7ccd1ec6ed40c8e3704a7caddea0d0a14711a6bf59ba26855d991e239b795",
+   "sha256": "ce7c1479f9ef0328e9af737d148ff45a6540e63eeb48e7ff25c80554cb491421",
    "contient": "ghSync",
    "autresNoms": [
     "Google Health"

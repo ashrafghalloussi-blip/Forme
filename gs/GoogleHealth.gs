@@ -205,7 +205,9 @@ function ghSync(rapide) {
       erreurs.push(String(x.message).slice(0, 160));
     }
   }
-  if (!rapide) {
+  // la nuit (sommeil, VFC…) : à chaque lecture complète, et aussi à l'ouverture de Forme tant que la nuit d'aujourd'hui n'est pas arrivée
+  var auj = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'), cN = CacheService.getScriptCache();
+  if (!rapide || !cN.get('gh_nuit_' + auj)) {
   lire('daily-heart-rate-variability', 'dailyHeartRateVariability', function (r, o) { if (o.averageHeartRateVariabilityMilliseconds) { r.vfc = o.averageHeartRateVariabilityMilliseconds; } });
   lire('daily-oxygen-saturation', 'dailyOxygenSaturation', function (r, o) { if (o.averagePercentage) { r.spo2 = o.averagePercentage; } });
   lire('daily-respiratory-rate', 'dailyRespiratoryRate', function (r, o) { if (o.breathsPerMinute) { r.resp = o.breathsPerMinute; } });
@@ -214,21 +216,35 @@ function ghSync(rapide) {
   // Sommeil : on garde la nuit principale, rangée au jour du réveil
   try {
     var depT = depuis + 'T00:00:00';
+    var nuits = {};
     ghListe('sleep', ['sleep.interval.civil_end_time >= "' + depT + '"', 'sleep.interval.civilEndTime >= "' + depT + '"']).forEach(function (dp) {
-      var s = dp.sleep; if (!s || !s.summary) { return; }
-      var md = s.metadata || {};
-      if (md.nap) { return; }
-      var fin = s.interval && s.interval.civilEndTime && s.interval.civilEndTime.date;
-      var k = ghJour(fin); if (!k || k < depuis) { return; }
+      var s = dp.sleep; if (!s) { return; }
+      var md = s.metadata || {}; if (md.nap) { return; }
+      var iv = s.interval || {};
+      // heure locale de fin = endTime (UTC) + décalage ; la nuit est rangée au jour du réveil
+      function loc(t, off) { if (!t) { return null; } var ms = Date.parse(t); if (isNaN(ms)) { return null; } return new Date(ms + (parseInt(off, 10) || 0) * 1000); }
+      var finL = loc(iv.endTime, iv.endUtcOffset), k = null, hFin = 12;
+      if (finL) { k = finL.toISOString().slice(0, 10); hFin = finL.getUTCHours(); }
+      else if (iv.civilEndTime && iv.civilEndTime.date) { k = ghJour(iv.civilEndTime.date); }
+      if (!k || k < depuis || hFin >= 17) { return; } // fin après 17 h = sieste, pas la nuit
       var st = { deep: 0, rem: 0, light: 0, awake: 0 };
-      (s.summary.stagesSummary || []).forEach(function (x) {
-        var t = String(x.type || '').toLowerCase(), m = Number(x.minutes) || 0;
-        if (/deep/.test(t)) { st.deep += m; } else if (/rem/.test(t)) { st.rem += m; } else if (/light/.test(t)) { st.light += m; } else if (/awake|wake/.test(t)) { st.awake += m; }
-      });
-      var tot = Number(s.summary.minutesAsleep) || (st.deep + st.rem + st.light);
-      var r = jour(k);
-      if (!r.som || tot > r.som) { r.som = tot; r.deep = st.deep; r.rem = st.rem; r.light = st.light || Math.max(0, tot - st.deep - st.rem); r.awake = st.awake || Number(s.summary.minutesAwake) || 0; }
+      if (s.summary && s.summary.stagesSummary) {
+        s.summary.stagesSummary.forEach(function (x) { var t = String(x.type || '').toLowerCase(), m = Number(x.minutes) || 0;
+          if (/deep/.test(t)) { st.deep += m; } else if (/rem/.test(t)) { st.rem += m; } else if (/awake|wake/.test(t)) { st.awake += m; } else { st.light += m; } });
+      } else {
+        (s.stages || []).forEach(function (x) { var t = String(x.type || '').toLowerCase(), m = (Date.parse(x.endTime) - Date.parse(x.startTime)) / 60000; if (!(m > 0)) { return; }
+          if (/deep/.test(t)) { st.deep += m; } else if (/rem/.test(t)) { st.rem += m; } else if (/awake|wake|restless/.test(t)) { st.awake += m; } else { st.light += m; } });
+      }
+      var tot = (s.summary && Number(s.summary.minutesAsleep)) || (st.deep + st.rem + st.light);
+      if (!tot && iv.startTime && iv.endTime) { tot = Math.max(0, (Date.parse(iv.endTime) - Date.parse(iv.startTime)) / 60000 - st.awake); }
+      var cle = k + '|' + (iv.startTime || ''), n = nuits[k] || (nuits[k] = { vus: {}, som: 0, deep: 0, rem: 0, light: 0, awake: 0 });
+      if (n.vus[cle]) { return; } n.vus[cle] = 1;
+      // si tu te réveilles et te rendors, la montre fait parfois 2 morceaux : on les additionne
+      n.som += tot; n.deep += st.deep; n.rem += st.rem; n.light += st.light; n.awake += st.awake;
     });
+    Object.keys(nuits).forEach(function (k) { var n = nuits[k], r = jour(k);
+      r.som = Math.round(n.som); r.deep = Math.round(n.deep); r.rem = Math.round(n.rem); r.light = Math.round(n.light || Math.max(0, n.som - n.deep - n.rem)); r.awake = Math.round(n.awake); });
+    if (J[auj] && J[auj].som) { cN.put('gh_nuit_' + auj, '1', 21600); }
   } catch (x) {
     if (String(x.message).indexOf('A_RE') >= 0 || String(x.message).indexOf('A_CO') >= 0) { throw x; }
     erreurs.push(String(x.message).slice(0, 160));
