@@ -174,7 +174,7 @@ function formeCalcul(w, ya) {
   if (v7 !== null && vb) { var r = v7 / vb; vs = borne(r >= 1 ? 70 + (r - 1) * 300 : 70 - (1 - r) * 500); parts.push({ k: 'vfc', poids: 40, score: vs, txt: 'VFC sur 7 j ' + Math.round(v7) + ' ms (nuit ' + Math.round(lv) + ') · ta moyenne ' + Math.round(vb) + ' ms (' + (r >= 1 ? '+' : '−') + Math.abs(Math.round((r - 1) * 100)) + ' %)' }); }
   // 2. Sommeil : dernière nuit (60 %) + 7 dernières nuits (40 %), moins la régularité (35 %)
   var COURBE = [[4, 0], [5, 20], [6, 40], [7, 65], [8, 85], [9, 100]];
-  var nuits = (w.sleep || []).filter(function (v) { return nb(v) !== null && v > 0 && v <= 12; }).map(Number);
+  var nuits = (w.sleep || []).filter(function (v) { return nb(v) !== null && v > 0 && v <= 16; }).map(Number);
   var isl = lastI(w.sleep), ls = isl >= 0 ? Number(w.sleep[isl]) : null, ss = null;
   if (ls !== null && ls <= 12) {
     var s7 = nuits.slice(-7), m7 = moy(s7), sc = lin(ls, COURBE) * 0.6 + lin(m7, COURBE) * 0.4;
@@ -215,7 +215,7 @@ function formScore(){return formeCalcul(D.roll||D.week,(D.reports&&D.reports.yea
 /* Alertes intelligentes */
 function alerts(){
   var w=D.week,t=D.targets,a=[],sl=avg(w.sleep),so=avg(w.sodium),pr=avg(w.prot),wa=avg(w.water),tr=trend(D.weights);
-  if(w.sleep.some(function(x){return x!=null&&x>12})){a.push(['ko','Une nuit dépasse 12 h : import en double probable, vérifie l’onglet Sleep.'])}
+  if(w.sleep.some(function(x){return x!=null&&x>16})){a.push(['ko','Une nuit dépasse 16 h : import en double probable, vérifie l’onglet Sleep.'])}
   if(sl!=null&&sl<t.sleep){a.push(['ko','Sommeil moyen '+hm(sl)+', sous ton minimum de '+f(t.sleep)+' h.'])}
   if(so!=null&&so>t.sodium){a.push(['ko','Sodium '+f(so)+' mg/jour, au-dessus du plafond de '+f(t.sodium)+' mg.'])}
   if(pr!=null&&pr<t.prot*.9){a.push(['ko','Protéines '+f(pr)+' g/jour, sous ta cible de '+f(t.prot)+' g.'])}
@@ -227,7 +227,7 @@ function alerts(){
   if(tr&&tr.slope<-0.01){a.push(['ok','Poids en baisse : '+f(tr.slope*7,1)+' kg par semaine.'])}
   if(pr!=null&&pr>=t.prot){a.push(['ok','Protéines au-dessus de ta cible ('+f(pr)+' g/jour).'])}
   if(so!=null&&so<=t.sodium){a.push(['ok','Sodium sous le plafond ('+f(so)+' mg/jour).'])}
-  if(sl!=null&&sl>=t.sleep&&sl<=12){a.push(['ok','Sommeil moyen au-dessus de '+f(t.sleep)+' h.'])}
+  if(sl!=null&&sl>=t.sleep&&sl<=16){a.push(['ok','Sommeil moyen au-dessus de '+f(t.sleep)+' h.'])}
   return a;
 }
 

@@ -492,7 +492,7 @@ function formeCalcul(w, ya) {
   if (v7 !== null && vb) { var r = v7 / vb; vs = borne(r >= 1 ? 70 + (r - 1) * 300 : 70 - (1 - r) * 500); parts.push({ k: 'vfc', poids: 40, score: vs, txt: 'VFC sur 7 j ' + Math.round(v7) + ' ms (nuit ' + Math.round(lv) + ') · ta moyenne ' + Math.round(vb) + ' ms (' + (r >= 1 ? '+' : '−') + Math.abs(Math.round((r - 1) * 100)) + ' %)' }); }
   // 2. Sommeil : dernière nuit (60 %) + 7 dernières nuits (40 %), moins la régularité (35 %)
   var COURBE = [[4, 0], [5, 20], [6, 40], [7, 65], [8, 85], [9, 100]];
-  var nuits = (w.sleep || []).filter(function (v) { return nb(v) !== null && v > 0 && v <= 12; }).map(Number);
+  var nuits = (w.sleep || []).filter(function (v) { return nb(v) !== null && v > 0 && v <= 16; }).map(Number);
   var isl = lastI(w.sleep), ls = isl >= 0 ? Number(w.sleep[isl]) : null, ss = null;
   if (ls !== null && ls <= 12) {
     var s7 = nuits.slice(-7), m7 = moy(s7), sc = lin(ls, COURBE) * 0.6 + lin(m7, COURBE) * 0.4;

@@ -1,11 +1,11 @@
 {
- "version": "2026-12-13a",
- "note": "Sommeil lu directement depuis Google Health (à jour toutes les heures)",
+ "version": "2026-12-15a",
+ "note": "Les nuits jusqu’à 16 h comptent dans la Forme du jour",
  "fichiers": [
   {
    "nom": "Code",
    "chemin": "gs/Code.gs",
-   "sha256": "7a535c32a55e1375658784a7cb260752519e944f7d69af2342e78c73649d571b",
+   "sha256": "cb6cc1b421175777c3cf75bdb64b1745ec2150f023a147d75ee423e5b9161008",
    "contient": "getDashboardData",
    "autresNoms": [
     "Code-complet"
