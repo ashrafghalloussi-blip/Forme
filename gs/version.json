@@ -1,11 +1,11 @@
 {
- "version": "2026-12-15a",
- "note": "Les nuits jusqu’à 16 h comptent dans la Forme du jour",
+ "version": "2026-12-15b",
+ "note": "Nouvelle mesure : tour d’épaules (rapport épaules / taille)",
  "fichiers": [
   {
    "nom": "Code",
    "chemin": "gs/Code.gs",
-   "sha256": "cb6cc1b421175777c3cf75bdb64b1745ec2150f023a147d75ee423e5b9161008",
+   "sha256": "852a2893d03e9626ace11e15ce5b32c623a4d4acb8da44e8af588c45aa407bca",
    "contient": "getDashboardData",
    "autresNoms": [
     "Code-complet"

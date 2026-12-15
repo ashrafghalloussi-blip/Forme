@@ -61,6 +61,7 @@ var SAISIES_COLS = [
   ['w', 'Poids (kg)', /poids/],
   ['h', 'Taille (cm)', /^taille \(/],
   ['taille', 'Tour de taille (cm)', /tour de taille/],
+  ['epaules', 'Tour d\'épaules (cm)', /épaules/],
   ['poitrine', 'Poitrine (cm)', /poitrine/],
   ['hanches', 'Hanches (cm)', /hanches/],
   ['bras', 'Bras (cm)', /bras/],

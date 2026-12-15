@@ -2,7 +2,7 @@
 /* =====================================================================
    Onglet « Moi » : silhouette 3D, mensurations, chrono, musique, appareils, photos
    ===================================================================== */
-var MES=[],MF=[['w','Poids','kg',1],['h','Taille','cm',0],['taille','Tour de taille','cm',1],['poitrine','Poitrine','cm',1],['bras','Bras','cm',1],['cuisse','Cuisse','cm',1],['mollet','Mollet','cm',1],['hanches','Hanches','cm',1],['cou','Cou','cm',1]];
+var MES=[],MF=[['w','Poids','kg',1],['h','Taille','cm',0],['taille','Tour de taille','cm',1],['epaules','Tour d’épaules','cm',1],['poitrine','Poitrine','cm',1],['bras','Bras','cm',1],['cuisse','Cuisse','cm',1],['mollet','Mollet','cm',1],['hanches','Hanches','cm',1],['cou','Cou','cm',1]];
 try{MES=JSON.parse(localStorage.getItem('forme_mes')||'[]')}catch(e){MES=[]}
 /* ---------- Apparence : Premium, Verre léger, Sobre + couleur du fond ---------- */
 var FX='premium',TINT='graphite';try{FX=localStorage.getItem('forme_fx')||'premium';TINT=localStorage.getItem('forme_tint')||'graphite'}catch(e){}
@@ -76,7 +76,7 @@ function loadMesSheet(){
   if(!live()||gs()){return Promise.resolve()}
   return call('sheet','Saisies').then(function(d){
     var v=d.values||[];if(v.length<2){mesPushMissing(v);return}var h=v[0].map(function(x){return String(x).toLowerCase()});
-    var map={w:/poids/,h:/^taille \(/,taille:/tour de taille/,poitrine:/poitrine/,bras:/bras/,cuisse:/cuisse/,mollet:/mollet/,hanches:/hanches/,cou:/cou/};
+    var map={w:/poids/,h:/^taille \(/,taille:/tour de taille/,epaules:/épaules/,poitrine:/poitrine/,bras:/bras/,cuisse:/cuisse/,mollet:/mollet/,hanches:/hanches/,cou:/cou/};
     v.slice(1).forEach(function(r){var k=toKey(r[0]);if(!k){return}var o={date:k};
       Object.keys(map).forEach(function(f){var i=-1;h.forEach(function(x,j){if(i<0&&map[f].test(x)){i=j}});if(i>=0){var n=pn(r[i]);if(n!=null&&n>0){o[f]=n}}});
       var ex=MES.filter(function(m){return m.date===k})[0];if(ex){Object.assign(ex,o)}else{MES.push(o)}});
@@ -421,9 +421,21 @@ dvLoad();dvPhone();setTimeout(dvBleAuto,1500);setInterval(dvPaint,10*60e3);
 function renderMes(){
   var el=$('#msc');if(!el){return}var L=mesLatest(),lw=D&&D.weights.length?D.weights[0]:null;
   if(lw&&(!L.w_d||lw.d>=L.w_d)){L.w=lw.v;L.w_d=lw.d}
-  el.innerHTML='<div class="msg">'+MF.map(function(F){var v=L[F[0]],p=F[0]==='w'?null:mesPrev(F[0]),d=v!=null&&p!=null?v-p:null,good=F[0]==='bras'||F[0]==='poitrine'||F[0]==='mollet'?1:-1;
-    return '<div><span>'+F[1]+'</span><b>'+(v!=null?f(v,F[3])+'<small> '+F[2]+'</small>':'—')+'</b>'+(d&&Math.abs(d)>=.05?'<em class="'+((d>0)===(good>0)?'tok':'tko')+'">'+(d>0?'↑ ':'↓ ')+f(Math.abs(d),1)+'</em>':'')+'</div>'}).join('')+'</div>'+
+  el.innerHTML='<div class="msg">'+MF.map(function(F){var v=L[F[0]],p=F[0]==='w'?null:mesPrev(F[0]),d=v!=null&&p!=null?v-p:null,good=F[0]==='bras'||F[0]==='poitrine'||F[0]==='mollet'||F[0]==='epaules'?1:-1;
+    return '<div><span>'+F[1]+'</span><b>'+(v!=null?f(v,F[3])+'<small> '+F[2]+'</small>':'—')+'</b>'+(d&&Math.abs(d)>=.05?'<em class="'+((d>0)===(good>0)?'tok':'tko')+'">'+(d>0?'↑ ':'↓ ')+f(Math.abs(d),1)+'</em>':'')+'</div>'}).join('')+'</div>'+vRatio(L)+
     '<button class="g pill on" style="width:100%;margin-top:14px;padding:13px" onclick="openMesForm()">Mettre à jour mes mesures</button>';
+}
+/* Rapport épaules / taille : le « V » */
+function vHist(){return MES.filter(function(m){return +m.epaules>0&&+m.taille>0}).sort(function(a,b){return a.date<b.date?-1:1}).map(function(m){return{d:m.date,r:m.epaules/m.taille}})}
+function vRatio(L){
+  if(!(L.epaules>0)){return '<div class="swv"><div class="swtv">Rapport épaules / taille</div><div class="swhv"><b>—</b></div><div class="note">Mesure ton tour d’épaules (ruban à l’horizontale, au plus large des épaules, bras le long du corps) et ton tour de taille pour voir ton V.</div></div>'}
+  if(!(L.taille>0)){return ''}
+  var r=L.epaules/L.taille,H=vHist(),pr=H.length>1?H[H.length-2].r:null,lo=1.3,hi=2,pc=function(x){return Math.max(0,Math.min(100,(x-lo)/(hi-lo)*100))},
+   z=r<1.5?['Encore peu marqué','tko']:r<1.6?['Proche de la zone','nt']:r<=1.75?['Dans la zone','tok']:r<=1.8?['Très large','nt']:['Haut du corps dominant','tko'];
+  return '<div class="swv"><div class="swtv">Rapport épaules / taille</div><div class="swhv"><b>'+f(r,2)+'</b><em class="'+z[1]+'">'+z[0]+'</em>'+(pr!=null&&Math.abs(r-pr)>=.005?'<em class="'+(r>pr&&r<=1.75||r<pr&&pr>1.75?'tok':'tko')+'">'+(r>pr?'↑ ':'↓ ')+f(Math.abs(r-pr),2)+'</em>':'')+'</div>'+
+   '<div class="swbv"><i class="swzv" style="left:'+pc(1.6)+'%;width:'+(pc(1.75)-pc(1.6))+'%"></i><i class="swdv" style="left:'+pc(r)+'%"></i></div>'+
+   '<div class="swlv"><span>1,3</span><span style="left:'+pc(1.6)+'%">1,6</span><span style="left:'+pc(1.75)+'%">1,75</span><span style="right:0">2,0</span></div>'+
+   '<div class="note">Repère d’un V harmonieux : entre 1,6 et 1,75. Le rapport monte quand la taille s’affine, pas seulement quand les épaules grossissent.</div></div>'
 }
 function openMesForm(){
   var L=mesLatest(),lw=D&&D.weights.length?D.weights[0].v:null;
