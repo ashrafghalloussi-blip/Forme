@@ -768,3 +768,10 @@ body.open #tmpill{bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
 
 /* Forme du jour 2.0 : détail des trois piliers */
 .fmp{display:flex;flex-direction:column;gap:14px;margin:4px 0 2px}.fmpt{display:flex;justify-content:space-between;align-items:baseline}.fmpt b{font-weight:600;font-size:15px}.fmpt b small{font-weight:500;color:var(--m);font-size:12px;margin-left:4px}.fmpt span{font-weight:700;font-size:17px}.fmpb{height:7px;border-radius:7px;background:rgba(var(--fgr),.08);overflow:hidden;margin:6px 0 5px}.fmpb i{display:block;height:100%;border-radius:7px}
+.bioc .bioh{display:flex;justify-content:space-between;align-items:center;gap:10px}.bioc .bioh b{font-size:18px;font-weight:650}
+.biol{margin-top:12px;display:grid;gap:6px}.biol div{display:flex;justify-content:space-between;gap:10px;font-size:14px}.biol em{font-style:normal;font-weight:600;white-space:nowrap}.biol small{font-weight:400;font-size:11px}
+.biot{padding:4px 14px}.bior{border-bottom:1px solid var(--l)}.bior:last-child{border-bottom:0}
+.bior summary{list-style:none;display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 0;cursor:pointer}.bior summary::-webkit-details-marker{display:none}
+.bion1{font-size:14px;font-weight:500}.bior summary b{font-size:15px;font-weight:650;text-align:right;white-space:nowrap}.bior summary b small{font-size:11px;font-weight:400;color:var(--m)}
+.bion2{font-size:11.5px;color:var(--m)}.bior summary em{font-style:normal;font-size:11.5px;text-align:right;color:var(--m);white-space:nowrap}.bior summary em.tok,.bior summary em.tko{font-weight:500}
+.bioh2{display:grid;gap:4px;padding:0 0 12px}.bioh2 div{display:flex;justify-content:space-between;font-size:12.5px;color:var(--m)}.bioh2 b{font-weight:600;color:var(--t)}.bioh2 b.tko{color:var(--ko)}
