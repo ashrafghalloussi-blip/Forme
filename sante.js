@@ -14,6 +14,23 @@
 document.head.appendChild(css)})();
 
 var GH_AZM=150; /* repère santé : 150 min par semaine */
+
+/* Dépense corrigée : les bracelets (Fitbit surtout) gonflent la dépense des journées actives de 30 à 50 %.
+   On repart du métabolisme de base (Mifflin, profil + dernier poids) × 1,2, plus la moitié des calories « en bougeant »
+   du bracelet. Jamais au-dessus du chiffre du bracelet. Le chiffre brut reste dans kout_br. */
+function koutBase(d){var p=PROF||{},w=(d.weights&&d.weights.length&&pn(d.weights[0].v))||pn(p.poids),h=pn(p.taille),a=pn(p.age);
+  if(!w||!h||!a){return null}return (10*w+6.25*h-5*a+(p.sexe==='f'?-161:5))*1.2}
+/* sans calories « en bougeant » : on garde 45 % de ce qui dépasse la base */
+function koutEst(b,r,k){var e=b?(k!=null?b+k*.5:b+Math.max(0,r-b)*.45):r*.8;return Math.round(Math.min(r,e))}
+function koutFix(d){if(!d||!d.week||!d.week.kout||d.week.kout_br){return}
+  var w=d.week,b=koutBase(d),ka=w.kact||[],map={};
+  w.kout_br=w.kout.slice();
+  w.kout=w.kout.map(function(v,i){var r=pn(v);if(r==null){return v}var k=pn(ka[i]),e=koutEst(b,r,k);e=Math.min(r,e);
+    if(w.keys&&w.keys[i]){map[w.keys[i]]=e}return e});
+  var R=d.roll;
+  if(R&&R.kout&&!R.kout_br){R.kout_br=R.kout.slice();R.kout=R.kout.map(function(v,i){var r=pn(v);if(r==null){return v}var k=R.keys&&R.keys[i];return k&&map[k]!=null?map[k]:koutEst(b,r,null)})}
+}
+(function(){if(typeof init!=='function'){return}var _ini=init;init=function(d){try{koutFix(d)}catch(e){}return _ini.apply(this,arguments)}})();
 function ghArr(k){var w=D&&D.week;return (w&&w[k])||[null,null,null,null,null,null,null]}
 function ghHas(k){return ghArr(k).some(function(v){return v!=null})}
 function ghOn(){return !!D&&(ghHas('kout')||ghHas('azm')||ghHas('hravg'))}
@@ -47,7 +64,7 @@ function ghAzmSlide(){
 function ghKoutSlide(){
   if(!ghHas('kout')){return ''}var o=ghDone(ghArr('kout')),a=avg(o.filter(function(v){return v!=null})),ka=avg(ghDone(ghArr('kact')).filter(function(v){return v!=null}));
   if(a==null){a=last(ghArr('kout'))}
-  return '<div class="g slide tap" onclick="openW(\'kout\')"><div class="lab">Dépense 🔋</div><div class="big">'+nz(a,0,'kcal / jour')+'</div><div class="note">'+(ka!=null?'dont '+f(ka)+' en bougeant':'mesurée par ton bracelet')+'</div>'+spark(ghArr('kout'),Math.max(3500,Math.max.apply(null,ghArr('kout').map(function(v){return v||0}))))+'</div>';
+  return '<div class="g slide tap" onclick="openW(\'kout\')"><div class="lab">Dépense 🔋</div><div class="big">'+nz(a,0,'kcal / jour')+'</div><div class="note">'+'estimée · bracelet corrigé'+(ka!=null?' · dont '+f(ka)+' en bougeant':'')+'</div>'+spark(ghArr('kout'),Math.max(3500,Math.max.apply(null,ghArr('kout').map(function(v){return v||0}))))+'</div>';
 }
 function ghBalSlide(){
   var B=ghBal();if(!B){return ''}var M=ghBalMsg(B);
@@ -78,10 +95,10 @@ function ghDetails(){
      '<div class="note" style="margin-top:14px;line-height:1.5">Ce sont les minutes où ton cœur monte assez haut pour compter comme effort (brûle-graisses, cardio, intense). L’OMS conseille 150 minutes par semaine. Une séance de muscu intense en donne souvent 20 à 40, une marche rapide aussi.</div>'];
   }
   if(ghHas('kout')){var o=ghArr('kout'),ka=ghArr('kact');
-    DT.kout=['Dépense 🔋',nz(avg(ghDone(o).filter(function(v){return v!=null}))||last(o),0,'kcal'),'par jour terminé · mesurée par ton bracelet',
+    DT.kout=['Dépense 🔋',nz(avg(ghDone(o).filter(function(v){return v!=null}))||last(o),0,'kcal'),'par jour terminé · estimée (bracelet corrigé)',
      bars(o,Math.max(3500,Math.max.apply(null,o.map(function(v){return v||0}))),0,function(v){return f(v/1000,1)+'k'})+
-     rows([['Aujourd’hui (en cours)',u(o[w.today],0,'kcal')],['Dont en bougeant (moy.)',u(avg(ghDone(ka).filter(function(v){return v!=null})),0,'kcal')],['Total de la semaine',u(sum(o),0,'kcal')]])+
-     '<div class="note" style="margin-top:14px;line-height:1.5">Ta dépense = ce que ton corps brûle au repos + tout ce que tu bouges. Un bracelet l’estime à 10 % près environ : regarde surtout la tendance.</div>'];
+     rows([['Aujourd’hui (en cours)',u(o[w.today],0,'kcal')],['Chiffre brut du bracelet (moy.)',u(avg(ghDone(w.kout_br||o).filter(function(v){return v!=null})),0,'kcal')],['Dont en bougeant (moy.)',u(avg(ghDone(ka).filter(function(v){return v!=null})),0,'kcal')],['Total de la semaine',u(sum(o),0,'kcal')]])+
+     '<div class="note" style="margin-top:14px;line-height:1.5">Ta dépense = ce que ton corps brûle au repos + tout ce que tu bouges. Les bracelets la surestiment souvent de 30 à 50 % les jours actifs : Forme repart de ton métabolisme de base (âge, taille, poids) et ne garde que la moitié des calories « en bougeant » du bracelet.</div>'];
   }
   var B=ghBal();if(B){var M=ghBalMsg(B),tr=trend(D.weights),kg=B.avg*7/7700,bb=B.b,sg={};bb.forEach(function(v){if(v!=null){sg[Math.abs(v)]=v<0?'−':'+'}});
     DT.bal=['Bilan calories ⚖️',ghSigned(B.avg)+'<small>kcal / jour</small>',B.partial?'journée en cours (pas encore de journée complète)':'moyenne sur '+B.n+' jour'+(B.n>1?'s':'')+' complet'+(B.n>1?'s':''),

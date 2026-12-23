@@ -126,7 +126,7 @@ var INFO={
   s:['⌚ Ta montre','📱 Google Health'],
   c:[['Moyenne','Seulement sur les jours terminés : aujourd’hui n’est pas encore fini.']],
   u:'À comparer avec ce que tu manges : c’est ce qui fait bouger la balance.',
-  ref:'Une montre estime la dépense à environ 10 % près : regarde surtout la tendance.'},
+  ref:'Les montres surestiment souvent la dépense des journées actives : Forme la corrige à partir de ton métabolisme de base.'},
  bal:{re:/^Bilan calories/,t:'Bilan calories ⚖️',
   q:'Ce que tu manges moins ce que tu dépenses. En négatif = déficit (tu perds), en positif = surplus (tu prends).',
   s:['🍽️ Cronometer','⌚ Ta montre'],
